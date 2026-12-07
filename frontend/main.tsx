@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import { api } from "@/api";
+import { Chat } from "./Chat";
 import { LoginForm } from "@/components/login-form";
 
 function LandingPage({ onLoginClick }: { onLoginClick: () => void }) {
@@ -141,10 +142,12 @@ type AdminTabId = (typeof ADMIN_TABS)[number]["id"];
 function AdminPage({
   userEmail,
   onHomeClick,
+  onChatClick,
   onLogout,
 }: {
   userEmail: string;
   onHomeClick: () => void;
+  onChatClick: () => void;
   onLogout: () => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -154,26 +157,49 @@ function AdminPage({
     <div className="flex min-h-svh flex-col bg-white text-slate-900">
       {/* Top Bar */}
       <header className="flex items-center justify-between px-6 py-4 md:px-10">
-        <button
-          type="button"
-          onClick={onHomeClick}
-          aria-label="홈으로 이동"
-          className="flex h-9 w-9 items-center justify-center rounded-md text-slate-800 transition hover:bg-slate-100"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="h-5 w-5"
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onHomeClick}
+            aria-label="홈으로 이동"
+            className="flex h-9 w-9 items-center justify-center rounded-md text-slate-800 transition hover:bg-slate-100"
           >
-            <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
-            <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-          </svg>
-        </button>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-5 w-5"
+            >
+              <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+              <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            onClick={onChatClick}
+            aria-label="채팅 화면으로 이동"
+            className="flex h-9 w-9 items-center justify-center rounded-md text-slate-800 transition hover:bg-slate-100"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-5 w-5"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+          </button>
+        </div>
 
         <div className="relative">
           <button
@@ -261,7 +287,7 @@ function AdminPage({
   );
 }
 
-type View = "landing" | "login" | "admin";
+type View = "landing" | "login" | "admin" | "chat";
 
 function App() {
   const [userEmail, setUserEmail] = useState<string | null>(null);
@@ -308,11 +334,25 @@ function App() {
     );
   }
 
+  if (view === "chat" && userEmail) {
+    return (
+      <Chat
+        userEmail={userEmail}
+        onLogout={handleLogout}
+        onUnauthorized={() => {
+          setUserEmail(null);
+          setView("landing");
+        }}
+      />
+    );
+  }
+
   if (view === "admin" && userEmail) {
     return (
       <AdminPage
         userEmail={userEmail}
         onHomeClick={() => setView("landing")}
+        onChatClick={() => setView("chat")}
         onLogout={handleLogout}
       />
     );
