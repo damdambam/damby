@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import { api } from "@/api";
-import { Chat } from "./Chat";
 import { LoginForm } from "@/components/login-form";
 
 function LandingPage({ onLoginClick }: { onLoginClick: () => void }) {
@@ -130,19 +129,159 @@ function LandingPage({ onLoginClick }: { onLoginClick: () => void }) {
   );
 }
 
+const ADMIN_TABS = [
+  { id: "first", label: "First Tab" },
+  { id: "second", label: "Second Tab" },
+  { id: "third", label: "Third Tab" },
+  { id: "fourth", label: "Fourth Tab" },
+] as const;
+
+type AdminTabId = (typeof ADMIN_TABS)[number]["id"];
+
+function AdminPage({
+  userEmail,
+  onHomeClick,
+  onLogout,
+}: {
+  userEmail: string;
+  onHomeClick: () => void;
+  onLogout: () => void;
+}) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<AdminTabId>("first");
+
+  return (
+    <div className="flex min-h-svh flex-col bg-white text-slate-900">
+      {/* Top Bar */}
+      <header className="flex items-center justify-between px-6 py-4 md:px-10">
+        <button
+          type="button"
+          onClick={onHomeClick}
+          aria-label="홈으로 이동"
+          className="flex h-9 w-9 items-center justify-center rounded-md text-slate-800 transition hover:bg-slate-100"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-5 w-5"
+          >
+            <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+            <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          </svg>
+        </button>
+
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-label="사용자 메뉴"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-slate-800 transition hover:bg-slate-100"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-6 w-6"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <circle cx="12" cy="10" r="3" />
+              <path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662" />
+            </svg>
+          </button>
+
+          {menuOpen && (
+            <div className="absolute right-0 z-10 mt-2 w-48 rounded-lg border border-slate-200 bg-white py-1 shadow-md">
+              <div className="truncate border-b border-slate-100 px-4 py-2 text-xs text-slate-500">
+                {userEmail}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onLogout();
+                }}
+                className="w-full px-4 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-100"
+              >
+                로그아웃
+              </button>
+            </div>
+          )}
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 pb-10 pt-2 md:px-12">
+        <h1 className="mb-6 text-3xl font-bold tracking-tight text-slate-900">
+          Admin
+        </h1>
+
+        <div className="flex flex-1 items-stretch">
+          {/* Left Vertical Tabs */}
+          <div className="flex w-32 shrink-0 flex-col pt-4 sm:w-36">
+            {ADMIN_TABS.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`border border-r-0 border-slate-400 px-3 py-2 text-left text-sm transition ${
+                    isActive
+                      ? "bg-white font-semibold text-slate-900"
+                      : "bg-slate-200 text-slate-700 hover:bg-slate-300/70"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right Content Box */}
+          <div className="min-h-[460px] flex-1 border border-slate-400 bg-white p-6">
+            <h2 className="text-lg font-semibold text-slate-900">
+              {ADMIN_TABS.find((t) => t.id === activeTab)?.label}
+            </h2>
+            <p className="mt-2 text-sm text-slate-600">
+              {userEmail} 계정으로 로그인된 관리자 화면입니다.
+            </p>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+type View = "landing" | "login" | "admin";
+
 function App() {
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [checking, setChecking] = useState(true);
-  const [showLogin, setShowLogin] = useState(false);
+  const [view, setView] = useState<View>("landing");
 
   useEffect(() => {
     let cancelled = false;
     api<{ email: string }>("/me")
       .then((user) => {
-        if (!cancelled) setUserEmail(user.email);
+        if (!cancelled) {
+          setUserEmail(user.email);
+          setView("admin");
+        }
       })
       .catch(() => {
-        if (!cancelled) setUserEmail(null);
+        if (!cancelled) {
+          setUserEmail(null);
+          setView("landing");
+        }
       })
       .finally(() => {
         if (!cancelled) setChecking(false);
@@ -157,7 +296,7 @@ function App() {
       await api("/logout", {});
     } finally {
       setUserEmail(null);
-      setShowLogin(false);
+      setView("landing");
     }
   }
 
@@ -169,27 +308,36 @@ function App() {
     );
   }
 
-  if (userEmail) {
+  if (view === "admin" && userEmail) {
     return (
-      <Chat
+      <AdminPage
         userEmail={userEmail}
+        onHomeClick={() => setView("landing")}
         onLogout={handleLogout}
-        onUnauthorized={() => setUserEmail(null)}
       />
     );
   }
 
-  if (showLogin) {
+  if (view === "login") {
     return (
       <div className="flex min-h-svh flex-col items-center justify-center bg-muted p-6 md:p-10">
         <div className="w-full max-w-sm md:max-w-4xl">
-          <LoginForm onLogin={setUserEmail} />
+          <LoginForm
+            onLogin={(email) => {
+              setUserEmail(email);
+              setView("admin");
+            }}
+          />
         </div>
       </div>
     );
   }
 
-  return <LandingPage onLoginClick={() => setShowLogin(true)} />;
+  return (
+    <LandingPage
+      onLoginClick={() => setView(userEmail ? "admin" : "login")}
+    />
+  );
 }
 
 createRoot(document.getElementById("root")!).render(<App />);
