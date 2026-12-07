@@ -77,8 +77,20 @@ function LandingPage({ onLoginClick }: { onLoginClick: () => void }) {
           <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-2xs">
             <div className="mb-4 h-9 w-9 rounded-md bg-slate-200" />
             <h3 className="text-base font-semibold text-slate-900">
-              Smart Planning
+              Quiz 01: 타이타닉에 승객은 총 몇명인가?
             </h3>
+            <button
+              type="button"
+              style={{
+                background: "transparent",
+                border: "1px solid currentColor",
+                color: "inherit",
+                padding: "4px 8px",
+              }}
+            >
+              정답 확인
+            </button>
+
             <p className="mt-2 text-sm leading-relaxed text-slate-600">
               Organize your tasks and goals effortlessly with AI-assisted
               prompts.
@@ -260,11 +272,10 @@ function AdminPage({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`border border-r-0 border-slate-400 px-3 py-2 text-left text-sm transition ${
-                    isActive
+                  className={`border border-r-0 border-slate-400 px-3 py-2 text-left text-sm transition ${isActive
                       ? "bg-white font-semibold text-slate-900"
                       : "bg-slate-200 text-slate-700 hover:bg-slate-300/70"
-                  }`}
+                    }`}
                 >
                   {tab.label}
                 </button>
