@@ -39,7 +39,7 @@ export function Chat({ userEmail, onLogout, onUnauthorized }: ChatProps = {}) {
       const { answer } = await api<ChatResponse>("/chat", { question: text });
       setMessages((previous) => [
         ...previous,
-        { role: "Personal Assistant", text: answer },
+        { role: "Damby", text: answer },
       ]);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
@@ -103,7 +103,7 @@ export function Chat({ userEmail, onLogout, onUnauthorized }: ChatProps = {}) {
         ))}
         {sending && (
           <p className="text-sm text-muted-foreground">
-            Personal Assistant가 답변을 준비하고 있습니다.
+            Damby가 답변을 준비하고 있습니다.
           </p>
         )}
       </section>
