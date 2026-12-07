@@ -10,14 +10,21 @@ type ChatResponse = { answer: string };
 
 type ChatProps = {
   userEmail?: string;
+  onHomeClick?: () => void;
   onLogout?: () => void;
   onUnauthorized?: () => void;
 };
 
-export function Chat({ userEmail, onLogout, onUnauthorized }: ChatProps = {}) {
+export function Chat({
+  userEmail,
+  onHomeClick,
+  onLogout,
+  onUnauthorized,
+}: ChatProps = {}) {
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [sending, setSending] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const conversation = useRef<HTMLElement>(null);
 
@@ -60,15 +67,76 @@ export function Chat({ userEmail, onLogout, onUnauthorized }: ChatProps = {}) {
 
   return (
     <main className="mx-auto flex h-dvh max-w-[760px] flex-col px-3 py-2">
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b pb-3 pt-2">
-        <h1 className="text-xl font-bold">Personal Assistant</h1>
+      <header className="flex items-center justify-between gap-2 border-b pb-3 pt-2">
+        <div className="flex items-center gap-2">
+          {onHomeClick && (
+            <button
+              type="button"
+              onClick={onHomeClick}
+              aria-label="홈으로 이동"
+              className="flex h-9 w-9 items-center justify-center rounded-md text-slate-800 transition hover:bg-slate-100"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-5 w-5"
+              >
+                <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+                <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              </svg>
+            </button>
+          )}
+          <h1 className="text-xl font-bold">Ask Damby</h1>
+        </div>
         {(userEmail || onLogout) && (
-          <div className="flex items-center gap-3 text-sm text-muted-foreground">
-            {userEmail && <span>{userEmail}</span>}
-            {onLogout && (
-              <Button variant="outline" size="sm" onClick={onLogout}>
-                로그아웃
-              </Button>
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-label="사용자 메뉴"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-slate-800 transition hover:bg-slate-100"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-6 w-6"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <circle cx="12" cy="10" r="3" />
+                <path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662" />
+              </svg>
+            </button>
+
+            {menuOpen && (
+              <div className="absolute right-0 z-10 mt-2 w-48 rounded-lg border border-slate-200 bg-white py-1 shadow-md">
+                {userEmail && (
+                  <div className="truncate border-b border-slate-100 px-4 py-2 text-xs text-slate-500">
+                    {userEmail}
+                  </div>
+                )}
+                {onLogout && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onLogout();
+                    }}
+                    className="w-full px-4 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-100"
+                  >
+                    로그아웃
+                  </button>
+                )}
+              </div>
             )}
           </div>
         )}

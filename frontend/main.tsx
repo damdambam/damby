@@ -338,6 +338,7 @@ function App() {
     return (
       <Chat
         userEmail={userEmail}
+        onHomeClick={() => setView("landing")}
         onLogout={handleLogout}
         onUnauthorized={() => {
           setUserEmail(null);
