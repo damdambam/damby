@@ -6,26 +6,37 @@ from pathlib import Path
 import re
 
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 import httpx
 from pydantic import BaseModel
+from supabase import create_client
 
-load_dotenv(Path(__file__).resolve().parent / ".env")
+try:
+    from supabase_auth.errors import AuthApiError
+except ImportError:
+    from gotrue.errors import AuthApiError
 
-SUPABASE_URL = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
-SUPABASE_PUBLISHABLE_KEY = os.getenv("SUPABASE_PUBLISHABLE_KEY", "").strip()
+load_dotenv(dotenv_path=Path(__file__).resolve().parent / ".env")
+SUPABASE_URL = os.getenv("SUPABASE_URL", "")
+SUPABASE_PUBLISHABLE_KEY = os.getenv("SUPABASE_PUBLISHABLE_KEY", "")
 COOKIE_NAME = "sb_access_token"
 
+if __package__:
+    from .titanic.controller.titanic_controller import router as titanic_router
+else:
+    from syntax.Titanic.controller.titanic_controller import router as titanic_router
+
 app = FastAPI()
+app.include_router(titanic_router)
+FRONTEND_ORIGINS = ["http://127.0.0.1:5173", "http://localhost:5173"]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://127.0.0.1:5173", "http://localhost:5173"],
+    allow_origins=FRONTEND_ORIGINS,
     allow_credentials=True,
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
-
 CAPITALS = {
     "한국": "서울",
     "대한민국": "서울",
