@@ -169,7 +169,7 @@ export function LoginForm({
           </form>
           <div className="relative hidden bg-muted md:block">
             <Image
-              src="/placeholder.svg"
+              src="/images/vintage-sketch.jpg"
               alt="Image"
               fill
               className="object-cover dark:brightness-[0.2] dark:grayscale"
