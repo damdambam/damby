@@ -18,7 +18,7 @@ export function TitanicSummary() {
   useEffect(() => {
     let active = true;
 
-    api<TitanicSummaryData>("/titanic")
+    api<TitanicSummaryData>("/titanic", undefined, "titanic")
       .then((data) => {
         if (!data || !DATA_SUMMARY.every(({ key }) => Number.isFinite(data[key]))) {
           throw new Error("Invalid Titanic summary");

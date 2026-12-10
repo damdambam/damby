@@ -4,8 +4,14 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T>(path: string, body?: object): Promise<T> {
-  const response = await fetch(`http://${window.location.hostname}:8080${path}`, {
+const BACKEND_PORTS = { main: 8080, titanic: 8081 } as const;
+
+export async function api<T>(
+  path: string,
+  body?: object,
+  backend: keyof typeof BACKEND_PORTS = "main",
+): Promise<T> {
+  const response = await fetch(`http://${window.location.hostname}:${BACKEND_PORTS[backend]}${path}`, {
     credentials: "include",
     ...(body && {
       method: "POST",

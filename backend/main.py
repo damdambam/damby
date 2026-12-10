@@ -22,13 +22,7 @@ SUPABASE_URL = os.getenv("SUPABASE_URL", "")
 SUPABASE_PUBLISHABLE_KEY = os.getenv("SUPABASE_PUBLISHABLE_KEY", "")
 COOKIE_NAME = "sb_access_token"
 
-if __package__:
-    from .titanic.controller.titanic_controller import router as titanic_router
-else:
-    from syntax.Titanic.controller.titanic_controller import router as titanic_router
-
 app = FastAPI()
-app.include_router(titanic_router)
 FRONTEND_ORIGINS = ["http://127.0.0.1:5173", "http://localhost:5173", "https://askdamby.com", "https://www.askdamby.com"]
 app.add_middleware(
     CORSMiddleware,
