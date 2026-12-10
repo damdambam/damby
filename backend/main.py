@@ -21,6 +21,8 @@ load_dotenv(dotenv_path=Path(__file__).resolve().parent / ".env")
 SUPABASE_URL = os.getenv("SUPABASE_URL", "")
 SUPABASE_PUBLISHABLE_KEY = os.getenv("SUPABASE_PUBLISHABLE_KEY", "")
 COOKIE_NAME = "sb_access_token"
+# 배포(https) 환경에서만 true로 설정합니다. 로컬 http에서는 Secure 쿠키가 저장되지 않습니다.
+COOKIE_SECURE = os.getenv("COOKIE_SECURE", "").lower() == "true"
 
 app = FastAPI()
 FRONTEND_ORIGINS = ["http://127.0.0.1:5173", "http://localhost:5173", "https://askdamby.com", "https://www.askdamby.com"]
@@ -182,6 +184,7 @@ def login(data: LoginRequest, response: Response):
         key=COOKIE_NAME,
         value=access_token,
         httponly=True,
+        secure=COOKIE_SECURE,
         samesite="lax",
         path="/",
         max_age=int(payload.get("expires_in", 3600)),
@@ -206,7 +209,7 @@ def logout(request: Request, response: Response):
             )
         except httpx.HTTPError:
             pass
-    response.delete_cookie(key=COOKIE_NAME, path="/")
+    response.delete_cookie(key=COOKIE_NAME, path="/", secure=COOKIE_SECURE, httponly=True, samesite="lax")
     return {"ok": True}
 
 
