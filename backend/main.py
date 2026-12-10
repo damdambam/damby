@@ -37,6 +37,7 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
+
 CAPITALS = {
     "한국": "서울",
     "대한민국": "서울",
