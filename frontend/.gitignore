@@ -1,3 +1,7 @@
 .next/
 next-env.d.ts
 tsconfig.tsbuildinfo
+
+#로컬 환경 설정
+.env
+.env.*
