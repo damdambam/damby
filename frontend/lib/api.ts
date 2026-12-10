@@ -5,13 +5,18 @@ export class ApiError extends Error {
 }
 
 const BACKEND_PORTS = { main: 8080, titanic: 8081 } as const;
+// 배포 환경에서는 환경변수의 백엔드 주소를 사용하고, 없으면 로컬 포트로 연결합니다.
+const BACKEND_URLS: Partial<Record<keyof typeof BACKEND_PORTS, string>> = {
+  titanic: process.env.NEXT_PUBLIC_TITANIC_API_URL,
+};
 
 export async function api<T>(
   path: string,
   body?: object,
   backend: keyof typeof BACKEND_PORTS = "main",
 ): Promise<T> {
-  const response = await fetch(`http://${window.location.hostname}:${BACKEND_PORTS[backend]}${path}`, {
+  const baseUrl = BACKEND_URLS[backend] || `http://${window.location.hostname}:${BACKEND_PORTS[backend]}`;
+  const response = await fetch(`${baseUrl}${path}`, {
     credentials: "include",
     ...(body && {
       method: "POST",
