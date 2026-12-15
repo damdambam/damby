@@ -1,8 +1,33 @@
+# dependencies
 node_modules/
+
+# python
 __pycache__/
 *.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# build output
 .next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# deployment
+.vercel/
 
 # local environment files
 .env
 .env.*
+
+# logs
+*.log
+
+# editor, os, and personal settings
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
