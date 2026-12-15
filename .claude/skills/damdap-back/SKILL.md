@@ -1,16 +1,48 @@
 ---
 name: damdap-back
-description: "command to start backend"
+description: "command to start all backends (main :8080, titanic :8081)"
 disable-model-invocation: true
 ---
 
+모든 백엔드를 conda `venv` 환경의 Python으로 실행합니다.
+
+```
+$py = "C:\Users\AMY\anaconda3\envs\venv\python.exe"
+```
+
+| 백엔드 | 폴더 | 포트 | 추가 옵션 |
+|---|---|---|---|
+| 메인 | `backend` | 8080 | `--env-file .env` |
+| 타이타닉 | `titanic_backend` | 8081 | 없음 (`.env` 사용 안 함) |
+
+## 1. 의존성 설치 (백엔드마다)
+
 ```
 cd backend
-conda init powershell
-& "$(conda info --base)\shell\condabin\conda-hook.ps1"
-conda activate venv
-conda env list
-python -m pip install -r requirements.txt
-python -m uvicorn main:app --host 127.0.0.1 --port 8080 --reload --env-file .env
+& $py -m pip install -r requirements.txt
+cd ..\titanic_backend
+& $py -m pip install -r requirements.txt
+```
 
+## 2. 서버 실행 (각각 별도 백그라운드 프로세스)
+
+실행 전 포트가 이미 사용 중이면 그 서버는 이미 떠 있는 것이므로 다시 띄우지 않습니다.
+
+```
+cd backend
+& $py -m uvicorn main:app --host 127.0.0.1 --port 8080 --reload --env-file .env
+```
+
+```
+cd titanic_backend
+& $py -m uvicorn main:app --host 127.0.0.1 --port 8081 --reload
+```
+
+## 3. 확인 및 주소 출력
+
+모든 서버가 `/docs`에 `200`으로 응답하면, 마지막 답변에 접속 주소를 일반 텍스트 URL로 출력합니다(Ctrl+클릭 → Chrome).
+
+```
+http://127.0.0.1:8080/docs
+http://127.0.0.1:8081/docs
 ```
