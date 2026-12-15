@@ -6,11 +6,59 @@ if backend_dir not in sys.path:
     sys.path.insert(0, backend_dir)
 
 from fastapi import APIRouter, FastAPI
+from pydantic import BaseModel
 import uvicorn
-from service.titanic_service import TitanicService
+from service.extract_service import ExtractService
 
 router = APIRouter()
-service = TitanicService()
+service = ExtractService()
+
+
+class PassengerResponse(BaseModel):
+    passenger_id: int
+    survived: int | None
+    pclass: int
+    name: str
+    gender: str
+    age: float | None
+    sib_sp: int
+    parch: int
+    ticket: str
+    fare: float | None
+    cabin: str | None
+    embarked: str | None
+
+
+class FeatureResponse(BaseModel):
+    feature_name: str
+    label: str
+    data_type: str
+    scale: str
+    missing_count: int
+    missing_rate: float
+    outlier_count: int | None
+    default_use: bool
+    method_options: list[str]
+
+
+@router.get("/titanic/features", response_model=list[FeatureResponse])
+async def get_features():
+    return service.list_features()
+
+
+@router.get("/titanic/training", response_model=list[PassengerResponse])
+async def get_training_passengers():
+    return service.list_training_passengers()
+
+
+@router.get("/titanic/test", response_model=list[PassengerResponse])
+async def get_test_passengers():
+    return service.list_test_passengers()
+
+
+@router.get("/titanic/survivors", response_model=list[PassengerResponse])
+async def get_survivor_passengers():
+    return service.list_survivor_passengers()
 
 
 @router.get("/titanic")
