@@ -1,0 +1,17 @@
+from fastapi import APIRouter
+
+from models.{{snake_name}}_model import {{PascalName}}Model
+from services.{{snake_name}}_service import {{PascalName}}Service
+
+router = APIRouter()
+service = {{PascalName}}Service()
+
+
+@router.get("/{{kebab_name}}", response_model={{PascalName}}Model)
+def get_{{snake_name}}():
+    return service.fetch_initial_data()
+
+
+@router.post("/{{kebab_name}}/increment", response_model={{PascalName}}Model)
+def increment_{{snake_name}}(current: {{PascalName}}Model):
+    return service.increment(current)

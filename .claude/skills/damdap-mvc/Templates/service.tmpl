@@ -1,0 +1,10 @@
+from models.{{snake_name}}_model import {{PascalName}}Model
+
+
+class {{PascalName}}Service:
+    def fetch_initial_data(self) -> {{PascalName}}Model:
+        # TODO: 데이터 조회 로직 구현
+        return {{PascalName}}Model()
+
+    def increment(self, current: {{PascalName}}Model) -> {{PascalName}}Model:
+        return current.model_copy(update={"count": current.count + 1})

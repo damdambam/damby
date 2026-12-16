@@ -1,0 +1,33 @@
+# main python file for {{PascalName}}
+
+import uvicorn
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from controllers.{{snake_name}}_controller import router as {{snake_name}}_router
+
+app = FastAPI(title="{{PascalName}} Backend")
+app.include_router({{snake_name}}_router)
+
+FRONTEND_ORIGINS = ["http://127.0.0.1:5173", "http://localhost:5173", "https://askdamby.com", "https://www.askdamby.com"]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=FRONTEND_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
+
+
+@app.get("/")
+def root():
+    return {"status": "ok", "service": "{{kebab_name}}-backend"}
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+if __name__ == "__main__":
+    uvicorn.run(app, host="127.0.0.1", port={{port}})
