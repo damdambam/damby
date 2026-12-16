@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
-from models.cctv_model import CctvModel
-from services.cctv_service import CctvService
+from backend.cctv_backend.models.cctv_model import CctvModel
+from backend.cctv_backend.services.cctv_service import CctvService
 
 router = APIRouter()
 service = CctvService()

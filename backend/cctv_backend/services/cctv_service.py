@@ -1,4 +1,4 @@
-from models.cctv_model import CctvModel
+from backend.cctv_backend.models.cctv_model import CctvModel
 
 
 class CctvService:

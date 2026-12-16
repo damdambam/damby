@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from service.titanic_service import TitanicService
+from backend.titanic_backend.service.titanic_service import TitanicService
 
 OUTPUT_PATH = Path(__file__).resolve().parent / "submission.csv"
 

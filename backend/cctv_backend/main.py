@@ -1,12 +1,13 @@
-# main python file for Titanic
+# main python file for Cctv
 
+import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from controller.titanic_controller import router as titanic_router
+from backend.cctv_backend.controllers.cctv_controller import router as cctv_router
 
-app = FastAPI(title="Titanic Backend")
-app.include_router(titanic_router)
+app = FastAPI(title="Cctv Backend")
+app.include_router(cctv_router)
 
 FRONTEND_ORIGINS = ["http://127.0.0.1:5173", "http://localhost:5173", "https://askdamby.com", "https://www.askdamby.com"]
 app.add_middleware(
@@ -20,9 +21,13 @@ app.add_middleware(
 
 @app.get("/")
 def root():
-    return {"status": "ok", "service": "titanic-backend"}
+    return {"status": "ok", "service": "cctv-backend"}
 
 
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+if __name__ == "__main__":
+    uvicorn.run(app, host="127.0.0.1", port=8082)
