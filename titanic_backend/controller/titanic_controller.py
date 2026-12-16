@@ -1,5 +1,6 @@
 import sys
 from pathlib import Path
+from typing import Literal
 
 backend_dir = str(Path(__file__).resolve().parents[1])
 if backend_dir not in sys.path:
@@ -9,6 +10,7 @@ from fastapi import APIRouter, FastAPI
 from pydantic import BaseModel
 import uvicorn
 from service.extract_service import ExtractService
+from service.titanic_service import TitanicService
 
 router = APIRouter()
 service = ExtractService()
@@ -41,6 +43,23 @@ class FeatureResponse(BaseModel):
     method_options: list[str]
 
 
+class ModelScoreResponse(BaseModel):
+    model_name: str
+    accuracy: float
+
+
+class PredictionRequest(BaseModel):
+    model_name: Literal[
+        "DecisionTree", "RandomForest", "LogisticRegression",
+        "NaiveBayes", "SVM", "XGBoost",
+    ]
+
+
+class PredictionResponse(BaseModel):
+    passenger_id: int
+    survived: int
+
+
 @router.get("/titanic/features", response_model=list[FeatureResponse])
 async def get_features():
     return service.list_features()
@@ -59,6 +78,18 @@ async def get_test_passengers():
 @router.get("/titanic/survivors", response_model=list[PassengerResponse])
 async def get_survivor_passengers():
     return service.list_survivor_passengers()
+
+
+# 학습은 CPU 작업이므로 이벤트 루프를 막지 않도록 def로 선언하고,
+# TitanicService는 상태를 가지므로 요청마다 새로 생성합니다.
+@router.get("/titanic/models/scores", response_model=list[ModelScoreResponse])
+def get_model_scores():
+    return TitanicService().list_model_scores()
+
+
+@router.post("/titanic/predictions", response_model=list[PredictionResponse])
+def create_predictions(request: PredictionRequest):
+    return TitanicService().predict_survival(request.model_name)
 
 
 @router.get("/titanic")

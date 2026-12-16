@@ -1,4 +1,5 @@
 from pathlib import Path
+from threading import Lock
 import csv
 
 import pandas as pd
@@ -21,6 +22,10 @@ class TitanicService:
     FEATURE_COLUMNS = [
         "Pclass", "Gender", "Title", "AgeGroup", "FareBand", "Embarked",
     ]
+
+    # 데이터와 모델 설정이 고정이라 점수도 항상 같으므로, 서버 실행 중 한 번만 계산해 공유합니다.
+    _model_scores: list[dict[str, str | float]] | None = None
+    _model_scores_lock = Lock()
 
     def __init__(self):
         self.train: pd.DataFrame | None = None
@@ -133,6 +138,27 @@ class TitanicService:
                 writer.writerows(rows)
 
         return rows
+
+    def list_model_scores(self) -> list[dict[str, str | float]]:
+        """Evaluate all strategies once and return the cached API-ready scores."""
+        with TitanicService._model_scores_lock:
+            if TitanicService._model_scores is None:
+                self.preprocess()
+                TitanicService._model_scores = [
+                    {"model_name": name, "accuracy": accuracy}
+                    for name, accuracy in self.learning().items()
+                ]
+            return TitanicService._model_scores
+
+    def predict_survival(self, model_name: str) -> list[dict[str, int]]:
+        """Predict the test set with the named strategy, in API field names."""
+        strategy = next(s for s in self.strategies if s.name == model_name)
+        self.preprocess()
+        self.postprocessing(strategy)
+        return [
+            {"passenger_id": row["PassengerId"], "survived": row["Survived"]}
+            for row in self.submit()
+        ]
 
     def _require_preprocessed(self) -> None:
         if self.train is None or self.test is None or self.label is None:

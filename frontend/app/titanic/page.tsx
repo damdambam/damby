@@ -1,17 +1,11 @@
 import { Ship } from "lucide-react";
 import { AppHeader } from "@/components/app-header";
 import { Badge } from "@/components/ui/badge";
-import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress";
+import { ModelAccuracy } from "./model-accuracy";
 import { SurvivalForm } from "./survival-form";
 import { TitanicSummary } from "./titanic-summary";
 
 const PROJECT_STEPS = ["데이터 탐색", "전처리", "모델 학습", "생존 예측"];
-const MODEL_ACCURACY = [
-  { name: "Logistic Regression", accuracy: 79 },
-  { name: "Decision Tree", accuracy: 77 },
-  { name: "Random Forest", accuracy: 82 },
-  { name: "KNN", accuracy: 75 },
-];
 
 export default function TitanicPage() {
   return (
@@ -70,15 +64,8 @@ export default function TitanicPage() {
                 <h2 id="model-accuracy-title" className="text-lg font-bold">
                   알고리즘 성능 비교
                 </h2>
-                <p className="mt-1 text-sm text-[#6B5E52]">정확도 · 예시 데이터</p>
-                <div className="mt-4 space-y-4">
-                  {MODEL_ACCURACY.map(({ name, accuracy }) => (
-                    <Progress key={name} value={accuracy}>
-                      <ProgressLabel className="font-normal">{name}</ProgressLabel>
-                      <ProgressValue />
-                    </Progress>
-                  ))}
-                </div>
+                <p className="mt-1 text-sm text-[#6B5E52]">정확도 · 학습 데이터 5-fold 교차검증 평균</p>
+                <ModelAccuracy />
               </section>
 
               <section
