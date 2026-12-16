@@ -1,8 +1,6 @@
 fastapi
 uvicorn
-supabase
-python-dotenv
 scikit-learn
 pandas
-seaborn 
-xgboost
+xgboost-cpu; platform_system == "Linux"
+xgboost; platform_system != "Linux"
