@@ -3,8 +3,8 @@ from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from backend.titanic_backend.model.titanic_model import TitanicModel
-from backend.titanic_backend.strategy.xgboost_strategy import XGBoostStrategy
+from model.titanic_model import TitanicModel
+from strategy.xgboost_strategy import XGBoostStrategy
 from .extract_service import read_train
 
 

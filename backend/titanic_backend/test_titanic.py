@@ -1,4 +1,4 @@
-from backend.titanic_backend.service.titanic_service import TitanicService
+from service.titanic_service import TitanicService
 
 
 class TestTitanic:

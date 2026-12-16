@@ -9,9 +9,9 @@ if backend_dir not in sys.path:
 from fastapi import APIRouter, FastAPI
 from pydantic import BaseModel, Field
 import uvicorn
-from backend.titanic_backend.service.extract_service import ExtractService
-from backend.titanic_backend.service.predict_service import PredictService
-from backend.titanic_backend.service.titanic_service import TitanicService
+from service.extract_service import ExtractService
+from service.predict_service import PredictService
+from service.titanic_service import TitanicService
 
 router = APIRouter()
 service = ExtractService()

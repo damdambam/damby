@@ -4,7 +4,7 @@ description: "command to start all backends (main :8080, titanic :8081, launcher
 disable-model-invocation: true
 ---
 
-모든 백엔드를 conda `venv` 환경의 Python으로 실행합니다. 타이타닉과 업로드 코드가 `backend.`으로 시작하는 경로로 import하므로, 모든 명령은 프로젝트 루트에서 실행합니다.
+모든 백엔드를 conda `venv` 환경의 Python으로 실행합니다. 업로드 코드가 `backend.`으로 시작하는 경로로 import하므로, 모든 명령은 프로젝트 루트에서 실행합니다.
 
 ```
 $py = "C:\Users\AMY\anaconda3\envs\venv\python.exe"
