@@ -7,13 +7,15 @@ if backend_dir not in sys.path:
     sys.path.insert(0, backend_dir)
 
 from fastapi import APIRouter, FastAPI
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 import uvicorn
 from service.extract_service import ExtractService
+from service.predict_service import PredictService
 from service.titanic_service import TitanicService
 
 router = APIRouter()
 service = ExtractService()
+predict_service = PredictService()
 
 
 class PassengerResponse(BaseModel):
@@ -57,6 +59,16 @@ class PredictionRequest(BaseModel):
 
 class PredictionResponse(BaseModel):
     passenger_id: int
+    survived: int
+
+
+class SurvivalRequest(BaseModel):
+    gender: Literal["male", "female"]
+    age: float = Field(ge=0, le=120)
+    pclass: Literal[1, 2, 3]
+
+
+class SurvivalResponse(BaseModel):
     survived: int
 
 
@@ -117,6 +129,11 @@ async def get_titanic():
         "survivor_count": survivor_count,
         "survival_rate": survival_rate,
     }
+
+
+@router.post("/predict", response_model=SurvivalResponse)
+def predict(request: SurvivalRequest):
+    return predict_service.predict(request.gender, request.age, request.pclass)
 
 
 if __name__ == "__main__":
