@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { ModelAccuracy } from "./model-accuracy";
 import { SurvivalForm } from "./survival-form";
 import { TitanicSummary } from "./titanic-summary";
+import { TitanicToc } from "./titanic-toc";
 
 const PROJECT_STEPS = ["데이터 탐색", "전처리", "모델 학습", "생존 예측"];
 
@@ -13,6 +14,7 @@ export default function TitanicPage() {
       <AppHeader />
 
       <main className="mx-auto w-full max-w-[70rem] flex-1 px-6 pb-10 pt-2">
+        <TitanicToc />
         <div className="pl-6">
           <span className="inline-flex items-center gap-1.5 rounded-t-xl border border-b-0 border-[#C9BFA9] bg-[#EFE9DD] px-5 py-2 text-xs font-bold tracking-wider text-[#9E2B25]">
             <Ship className="size-3.5" aria-hidden="true" />

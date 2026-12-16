@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { AppHeader } from "@/components/app-header";
 import { buttonVariants } from "@/components/ui/button";
 import { FeatureTable } from "../feature-table";
+import { TitanicToc } from "../titanic-toc";
 
 export default function TitanicFeaturesPage() {
   return (
@@ -14,6 +15,7 @@ export default function TitanicFeaturesPage() {
         </Link>
       </AppHeader>
       <main className="mx-auto w-full max-w-[70rem] flex-1 px-6 pb-10 pt-2">
+        <TitanicToc />
         <FeatureTable />
       </main>
     </div>
