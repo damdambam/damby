@@ -1,11 +1,11 @@
 ---
 name: damdap-mvc
-description: "command to scaffold a Python FastAPI MVC backend folder ({name}_backend)"
+description: "command to scaffold a Python FastAPI MVC backend folder (backend/{name}_backend)"
 argument-hint: "<name> [port]"
 disable-model-invocation: true
 ---
 
-Python FastAPI 기반 MVC 백엔드 `{name}_backend/`를 프로젝트 루트에 생성합니다. 코드는 `Templates/`의 템플릿에 있고, 이 문서는 실행 절차만 다룹니다.
+Python FastAPI 기반 MVC 백엔드를 프로젝트 루트의 `backend/` 아래 하위 폴더 `backend/{name}_backend/`로 생성합니다. 코드는 `Templates/`의 템플릿에 있고, 이 문서는 실행 절차만 다룹니다.
 
 사용 예: `/damdap-mvc cctv 8082`
 
@@ -22,12 +22,12 @@ Python FastAPI 기반 MVC 백엔드 `{name}_backend/`를 프로젝트 루트에 
 | `{{kebab_name}}` | kebab-case | `cctv` | `bike-share` |
 | `{{PascalName}}` | PascalCase | `Cctv` | `BikeShare` |
 
-- 두 번째 값은 `{{port}}`입니다. 없으면 루트의 `*backend/` 폴더 Python 코드와 `damdap-back` 스킬에서 사용 중인 포트를 찾아, 가장 큰 번호 + 1을 사용합니다.
-- `{{snake_name}}_backend/`가 이미 있으면 덮어쓰지 말고 멈춘 뒤 사용자에게 알립니다.
+- 두 번째 값은 `{{port}}`입니다. 없으면 `backend/*_backend/` 폴더의 Python 코드와 `damdap-back` 스킬에서 사용 중인 포트를 찾아, 가장 큰 번호 + 1을 사용합니다.
+- `backend/{{snake_name}}_backend/`가 이미 있으면 덮어쓰지 말고 멈춘 뒤 사용자에게 알립니다.
 
 ## 2. 템플릿으로 파일 생성
 
-이 스킬 폴더의 `Templates/`에 있는 템플릿을 읽고, 자리표시자만 바꿔 `{{snake_name}}_backend/` 아래에 생성합니다.
+이 스킬 폴더의 `Templates/`에 있는 템플릿을 읽고, 자리표시자만 바꿔 `backend/{{snake_name}}_backend/` 아래에 생성합니다. `backend/` 바로 아래나 프로젝트 루트에는 파일을 만들지 않습니다.
 
 | 템플릿 | 생성 파일 | 역할 |
 |---|---|---|
@@ -44,20 +44,18 @@ Python FastAPI 기반 MVC 백엔드 `{name}_backend/`를 프로젝트 루트에 
 
 ## 3. 검증
 
-생성한 폴더에서 실행해 `MVC_HARNESS_OK`가 출력되어야 완료입니다. 실패하면 원인을 사용자에게 알리고, 템플릿 문제라면 템플릿 수정을 제안합니다.
+생성한 코드는 `backend.{{snake_name}}_backend...` 경로로 import하므로 프로젝트 루트에서 실행합니다. `MVC_HARNESS_OK`가 출력되어야 완료입니다. 실패하면 원인을 사용자에게 알리고, 템플릿 문제라면 템플릿 수정을 제안합니다.
 
 ```powershell
-Set-Location "{{snake_name}}_backend"
-C:\Users\AMY\anaconda3\envs\venv\python.exe -c "from fastapi.testclient import TestClient; import main; c = TestClient(main.app); assert c.get('/health').status_code == 200; s = c.get('/{{kebab_name}}'); assert s.status_code == 200; r = c.post('/{{kebab_name}}/increment', json=s.json()); assert r.status_code == 200 and r.json()['count'] == 1; assert c.post('/{{kebab_name}}/increment', json={'count': 'x'}).status_code == 422; print('MVC_HARNESS_OK')"
+C:\Users\AMY\anaconda3\envs\venv\python.exe -c "from fastapi.testclient import TestClient; from backend.{{snake_name}}_backend.main import app; c = TestClient(app); assert c.get('/health').status_code == 200; s = c.get('/{{kebab_name}}'); assert s.status_code == 200; r = c.post('/{{kebab_name}}/increment', json=s.json()); assert r.status_code == 200 and r.json()['count'] == 1; assert c.post('/{{kebab_name}}/increment', json={'count': 'x'}).status_code == 422; print('MVC_HARNESS_OK')"
 ```
 
 ## 4. 결과 보고
 
-생성한 파일 목록과 검증 결과를 알리고, 실행 명령과 접속 주소를 일반 텍스트로 출력합니다. 서버는 사용자가 요청할 때만 띄웁니다.
+생성한 파일 목록과 검증 결과를 알리고, 프로젝트 루트 기준 실행 명령과 접속 주소를 일반 텍스트로 출력합니다. 서버는 사용자가 요청할 때만 띄웁니다.
 
 ```
-cd {{snake_name}}_backend
-C:\Users\AMY\anaconda3\envs\venv\python.exe main.py
+C:\Users\AMY\anaconda3\envs\venv\python.exe -m backend.{{snake_name}}_backend.main
 ```
 
 ```

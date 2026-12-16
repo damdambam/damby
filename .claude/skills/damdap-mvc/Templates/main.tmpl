@@ -4,7 +4,7 @@ import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from controllers.{{snake_name}}_controller import router as {{snake_name}}_router
+from backend.{{snake_name}}_backend.controllers.{{snake_name}}_controller import router as {{snake_name}}_router
 
 app = FastAPI(title="{{PascalName}} Backend")
 app.include_router({{snake_name}}_router)

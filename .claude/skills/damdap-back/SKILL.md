@@ -4,7 +4,7 @@ description: "command to start all backends (main :8080, titanic :8081)"
 disable-model-invocation: true
 ---
 
-모든 백엔드를 conda `venv` 환경의 Python으로 실행합니다.
+모든 백엔드를 conda `venv` 환경의 Python으로 실행합니다. 타이타닉 코드가 `backend.titanic_backend...` 경로로 import하므로, 모든 명령은 프로젝트 루트에서 실행합니다.
 
 ```
 $py = "C:\Users\AMY\anaconda3\envs\venv\python.exe"
@@ -12,16 +12,14 @@ $py = "C:\Users\AMY\anaconda3\envs\venv\python.exe"
 
 | 백엔드 | 폴더 | 포트 | 추가 옵션 |
 |---|---|---|---|
-| 메인 | `backend` | 8080 | `--env-file .env` |
-| 타이타닉 | `titanic_backend` | 8081 | 없음 (`.env` 사용 안 함) |
+| 메인 | `backend/main_backend` | 8080 | `--env-file backend/main_backend/.env` |
+| 타이타닉 | `backend/titanic_backend` | 8081 | 없음 (`.env` 사용 안 함) |
 
 ## 1. 의존성 설치 (백엔드마다)
 
 ```
-cd backend
-& $py -m pip install -r requirements.txt
-cd ..\titanic_backend
-& $py -m pip install -r requirements.txt
+& $py -m pip install -r backend/main_backend/requirements.txt
+& $py -m pip install -r backend/titanic_backend/requirements.txt
 ```
 
 ## 2. 서버 실행 (각각 별도 백그라운드 프로세스)
@@ -29,13 +27,11 @@ cd ..\titanic_backend
 실행 전 포트가 이미 사용 중이면 그 서버는 이미 떠 있는 것이므로 다시 띄우지 않습니다.
 
 ```
-cd backend
-& $py -m uvicorn main:app --host 127.0.0.1 --port 8080 --reload --env-file .env
+& $py -m uvicorn backend.main_backend.main:app --host 127.0.0.1 --port 8080 --reload --reload-dir backend/main_backend --env-file backend/main_backend/.env
 ```
 
 ```
-cd titanic_backend
-& $py -m uvicorn main:app --host 127.0.0.1 --port 8081 --reload
+& $py -m uvicorn backend.titanic_backend.main:app --host 127.0.0.1 --port 8081 --reload --reload-dir backend/titanic_backend
 ```
 
 ## 3. 확인 및 주소 출력
