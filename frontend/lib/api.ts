@@ -4,11 +4,12 @@ export class ApiError extends Error {
   }
 }
 
-const BACKEND_PORTS = { main: 8080, titanic: 8081 } as const;
+const BACKEND_PORTS = { main: 8080, titanic: 8081, launcher: 8083 } as const;
 // 배포 환경에서는 환경변수의 백엔드 주소를 사용하고, 없으면 로컬 포트로 연결합니다.
 const BACKEND_URLS: Partial<Record<keyof typeof BACKEND_PORTS, string>> = {
   main: process.env.NEXT_PUBLIC_API_URL,
   titanic: process.env.NEXT_PUBLIC_TITANIC_API_URL,
+  launcher: process.env.NEXT_PUBLIC_LAUNCHER_API_URL,
 };
 
 export async function api<T>(
@@ -21,8 +22,10 @@ export async function api<T>(
     credentials: "include",
     ...(body && {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      // 파일(FormData)은 브라우저가 Content-Type을 직접 지정해야 합니다.
+      ...(body instanceof FormData
+        ? { body }
+        : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
     }),
   }).catch(() => {
     throw new Error("백엔드에 연결할 수 없습니다.");

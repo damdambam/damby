@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LayoutDashboard, MessageSquare, Search, Settings, Ship, Sparkles } from "lucide-react";
+import { FileSpreadsheet, LayoutDashboard, MessageSquare, Search, Settings, Ship, Sparkles } from "lucide-react";
 import { AppHeader } from "@/components/app-header";
 import { AuthGate } from "@/components/auth-gate";
 import { CrystalBallIcon } from "@/components/icons";
@@ -64,6 +64,13 @@ function AdminContent() {
             className="glass-button flex size-10 items-center justify-center rounded-full border [--tint:var(--color-sky)]"
           >
             <MessageSquare className="size-4" />
+          </Link>
+          <Link
+            href="/feature"
+            title="Featuring"
+            className="glass-button flex size-10 items-center justify-center rounded-full border [--tint:var(--color-mint)]"
+          >
+            <FileSpreadsheet className="size-4" />
           </Link>
           <span
             title="Settings"
