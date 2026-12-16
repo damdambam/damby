@@ -41,9 +41,9 @@ export function TitanicSummary() {
         {DATA_SUMMARY.map(({ label, key, unit, href }) => {
           const value = summary ? `${summary[key]}${unit}` : "—";
           return (
-            <div key={key} className="rounded-2xl border border-border bg-slate-50 p-3 dark:bg-muted/40">
+            <div key={key} className="glass rounded-2xl p-4">
               <dt className="text-sm text-muted-foreground">{label}</dt>
-              <dd className="mt-1 text-xl font-bold tabular-nums sm:text-2xl">
+              <dd className="mt-1 text-xl font-semibold tabular-nums sm:text-2xl">
                 {href ? (
                   <Link href={href} className="underline-offset-4 hover:underline">
                     {value}
@@ -58,11 +58,11 @@ export function TitanicSummary() {
       </dl>
       <Link
         href="/titanic/features"
-        className="mt-3 flex items-center justify-between rounded-2xl border border-border bg-slate-50 p-3 hover:bg-slate-100 dark:bg-muted/40"
+        className="mt-3 flex items-center justify-between glass rounded-2xl p-4 [--tint:var(--color-mint)] hover:brightness-[1.03]"
       >
         <span>
           <span className="block text-sm text-muted-foreground">피처 엔지니어링</span>
-          <span className="mt-1 block font-bold">피처 사용 여부 · 결측치 · 처리 방법 정하기</span>
+          <span className="mt-1 block font-semibold">피처 사용 여부 · 결측치 · 처리 방법 정하기</span>
         </span>
         <ArrowRight className="size-5 shrink-0" aria-hidden="true" />
       </Link>

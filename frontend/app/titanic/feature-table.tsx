@@ -54,18 +54,18 @@ export function FeatureTable() {
   return (
     <section
       aria-labelledby="feature-table-title"
-      className="rounded-2xl border border-[#C9BFA9] bg-[#FBF9F5] p-4 shadow-md sm:p-6"
+      className="glass rounded-3xl p-4 sm:p-6"
     >
-      <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E5DEC9] pb-4">
+      <header className="flex flex-wrap items-baseline justify-between gap-2 border-b pb-4">
         <div>
-          <h1 id="feature-table-title" className="text-xl font-bold sm:text-2xl">
+          <h1 id="feature-table-title" className="text-2xl font-medium tracking-tight sm:text-3xl">
             피처 엔지니어링
           </h1>
-          <p className="mt-1 text-sm text-[#6B5E52]">
+          <p className="mt-1 text-sm text-muted-foreground">
             학습 데이터(train.csv) 기준 · 타깃 Survived(생존 여부) 제외 · 아웃라이어는 IQR 1.5배 기준
           </p>
         </div>
-        <p className="text-sm text-[#6B5E52]">
+        <p className="text-sm text-muted-foreground">
           {features ? `사용 피처 ${usedCount} / ${features.length}개` : loadError ? "" : "불러오는 중…"}
         </p>
       </header>
@@ -77,9 +77,9 @@ export function FeatureTable() {
       )}
 
       {features && (
-        <div className="mt-4 overflow-x-auto rounded-xl border border-[#D8CFC0]">
+        <div className="mt-4 overflow-x-auto rounded-2xl border bg-white/40">
           <table className="w-full min-w-[56rem] text-left text-sm tabular-nums">
-            <thead className="bg-[#EFE9DD] text-[#6B5E52]">
+            <thead className="bg-[#dfe1f1] text-muted-foreground">
               <tr>
                 <th className="px-3 py-2 font-semibold">사용</th>
                 <th className="px-3 py-2 font-semibold">피처</th>
@@ -97,7 +97,7 @@ export function FeatureTable() {
                 return (
                   <tr
                     key={f.feature_name}
-                    className={`border-t border-[#E5DEC9] even:bg-[#F6F2EA]/60 ${row?.use ? "" : "text-[#6B5E52]/60"}`}
+                    className={`border-t even:bg-white/35 ${row?.use ? "" : "text-muted-foreground/70"}`}
                   >
                     <td className="px-3 py-2">
                       <input
@@ -105,7 +105,7 @@ export function FeatureTable() {
                         type="checkbox"
                         checked={row?.use ?? false}
                         onChange={(e) => update(f.feature_name, { use: e.target.checked })}
-                        className="size-4 accent-[#9E2B25]"
+                        className="size-4 accent-primary"
                       />
                     </td>
                     <td className="px-3 py-2">
@@ -118,7 +118,7 @@ export function FeatureTable() {
                     <td className={f.missing_count ? "px-3 py-2 text-rose-700" : "px-3 py-2"}>
                       {f.missing_count ? `${f.missing_count}개 (${f.missing_rate}%)` : "없음"}
                     </td>
-                    <td className={f.outlier_count ? "px-3 py-2 text-amber-700" : "px-3 py-2"}>
+                    <td className={f.outlier_count ? "px-3 py-2 text-amber-800" : "px-3 py-2"}>
                       {f.outlier_count === null ? EMPTY : f.outlier_count ? `${f.outlier_count}개` : "없음"}
                     </td>
                     <td className="px-3 py-2">
@@ -127,7 +127,7 @@ export function FeatureTable() {
                         value={row?.method ?? ""}
                         disabled={!row?.use}
                         onChange={(e) => update(f.feature_name, { method: e.target.value })}
-                        className="w-full min-w-48 bg-background"
+                        className="w-full min-w-48"
                       >
                         {f.method_options.map((method) => (
                           <NativeSelectOption key={method} value={method}>

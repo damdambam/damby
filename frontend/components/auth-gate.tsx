@@ -15,7 +15,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   if (status !== "authenticated") {
     return (
-      <div className="flex min-h-svh items-center justify-center bg-muted text-sm text-muted-foreground">
+      <div className="flex min-h-svh items-center justify-center text-sm text-muted-foreground">
         로그인 상태 확인 중...
       </div>
     );

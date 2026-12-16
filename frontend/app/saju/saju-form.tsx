@@ -83,27 +83,27 @@ export function SajuForm() {
           </div>
         </div>
 
-        <Button type="submit" size="lg" className="w-full sm:w-auto sm:px-8">
+        <Button type="submit" size="lg" className="w-full [--tint:var(--color-blush)] sm:w-auto sm:px-8">
           조회
         </Button>
       </form>
 
       {result && (
-        <div aria-live="polite" className="mt-8 rounded-2xl border bg-slate-50 p-5">
-          <h2 className="text-base font-bold text-slate-900">{result.name}님의 사주 조회 결과</h2>
+        <div aria-live="polite" className="mt-8 glass rounded-2xl p-5">
+          <h2 className="text-base font-semibold">{result.name}님의 사주 조회 결과</h2>
           <dl className="mt-4 grid gap-3 sm:grid-cols-3">
             {[
               ["생년월일", result.birthDate],
               ["띠", result.zodiac],
               ["오행", result.element],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-xl border bg-white p-3">
-                <dt className="text-xs text-slate-500">{label}</dt>
-                <dd className="mt-1 text-sm font-semibold text-slate-900">{value}</dd>
+              <div key={label} className="rounded-xl bg-white/55 p-3">
+                <dt className="text-xs text-muted-foreground">{label}</dt>
+                <dd className="mt-1 text-sm font-semibold">{value}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-4 text-sm leading-relaxed text-slate-700">{result.summary}</p>
+          <p className="mt-4 text-sm leading-relaxed">{result.summary}</p>
         </div>
       )}
     </>

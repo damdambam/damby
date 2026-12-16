@@ -7,14 +7,13 @@ import { TitanicToc } from "../titanic-toc";
 
 export default function TitanicTestPage() {
   return (
-    <div className="flex min-h-svh flex-col bg-[#F6F2EA] text-[#2B2623]">
-      <AppHeader>
-        <Link href="/titanic" className={buttonVariants({ variant: "ghost", size: "lg" })}>
+    <div className="flex min-h-svh flex-col">
+      <AppHeader />
+      <main className="mx-auto w-full max-w-7xl flex-1 px-6 pb-16 pt-6 md:px-10">
+        <Link href="/titanic" className={buttonVariants({ variant: "outline", size: "lg", className: "float-left" })}>
           <ArrowLeft className="size-5" aria-hidden="true" />
           전 화면 이동
         </Link>
-      </AppHeader>
-      <main className="mx-auto w-full max-w-[70rem] flex-1 px-6 pb-10 pt-2">
         <TitanicToc />
         <PassengerList path="/titanic/test" title="테스트 데이터 (test.csv)" showSurvived={false} />
       </main>

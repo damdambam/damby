@@ -37,7 +37,7 @@ const TOC_GROUPS: { title: string; items: TocItem[] }[] = [
   },
 ];
 
-const ITEM_CLASS = "flex gap-3 rounded-xl px-2 py-2.5 text-sm";
+const ITEM_CLASS = "flex gap-3 rounded-xl border border-transparent px-3 py-2.5 text-sm";
 
 function subscribeHash(onChange: () => void) {
   window.addEventListener("hashchange", onChange);
@@ -59,7 +59,7 @@ export function TitanicToc() {
 
     if (!href) {
       return (
-        <span aria-disabled="true" className={cn(ITEM_CLASS, "text-[#6B5E52]/50")}>
+        <span aria-disabled="true" className={cn(ITEM_CLASS, "text-muted-foreground/70")}>
           {content}
         </span>
       );
@@ -70,8 +70,8 @@ export function TitanicToc() {
       "aria-current": active ? ("page" as const) : undefined,
       className: cn(
         ITEM_CLASS,
-        "text-[#6B5E52] hover:bg-[#EFE9DD]",
-        active && "bg-[#E5DEC9] font-bold text-[#2B2623] hover:bg-[#E5DEC9]",
+        "text-muted-foreground hover:bg-white/50",
+        active && "glass-button border font-semibold text-foreground [--tint:var(--color-lavender)]",
       ),
     };
 
@@ -90,7 +90,7 @@ export function TitanicToc() {
           aria-expanded={open}
           aria-controls="titanic-toc"
           onClick={() => setOpen((prev) => !prev)}
-          className="rounded-xl font-bold"
+          className="font-semibold [--tint:var(--color-sky)]"
         >
           {open ? <X aria-hidden="true" /> : <List aria-hidden="true" />}
           {open ? "목차 닫기" : "목차 열기"}
@@ -100,12 +100,12 @@ export function TitanicToc() {
         id="titanic-toc"
         aria-label="타이타닉 목차"
         hidden={!open}
-        className="mt-3 rounded-2xl border border-[#D8CFC0] bg-[#FBF9F5] p-4"
+        className="glass mt-3 rounded-3xl p-4"
       >
         <div className="grid gap-4 sm:grid-cols-2">
           {TOC_GROUPS.map(({ title, items }) => (
             <div key={title}>
-              <p className="px-2 text-sm font-bold">{title}</p>
+              <p className="px-2 text-sm font-semibold">{title}</p>
               <ul className="mt-2">
                 {items.map((item) => <li key={item.number}>{renderItem(item)}</li>)}
               </ul>

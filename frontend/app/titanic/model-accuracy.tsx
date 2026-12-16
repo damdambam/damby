@@ -51,7 +51,7 @@ export function ModelAccuracy() {
 
   if (!scores) {
     return (
-      <p role="status" className="mt-4 text-sm text-[#6B5E52]">
+      <p role="status" className="mt-4 text-sm text-muted-foreground">
         모델을 평가하는 중입니다. 몇 초 걸릴 수 있습니다…
       </p>
     );
