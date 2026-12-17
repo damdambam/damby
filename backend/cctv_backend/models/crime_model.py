@@ -3,7 +3,7 @@ from pathlib import Path
 import pandas as pd
 from pydantic import BaseModel
 
-CRIME_FILE = Path(__file__).resolve().parents[1] / "data" / "crime.csv"
+CRIME_FILE = Path(__file__).resolve().parents[1] / "data" / "original_data" / "crime.csv"
 BASE_YEAR = 2021
 
 

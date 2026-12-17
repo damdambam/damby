@@ -3,7 +3,7 @@ from pathlib import Path
 import pandas as pd
 from pydantic import BaseModel
 
-POPULATION_FILE = Path(__file__).resolve().parents[1] / "data" / "population.csv"
+POPULATION_FILE = Path(__file__).resolve().parents[1] / "data" / "original_data" / "population.csv"
 BASE_YEAR = 2025
 
 

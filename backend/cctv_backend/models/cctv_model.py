@@ -3,7 +3,7 @@ from pathlib import Path
 import pandas as pd
 from pydantic import BaseModel
 
-CCTV_FILE = Path(__file__).resolve().parents[1] / "data" / "cctv.xlsx"
+CCTV_FILE = Path(__file__).resolve().parents[1] / "data" / "original_data" / "cctv.xlsx"
 BASE_YEAR = 2025
 
 
