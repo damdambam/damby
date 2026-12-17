@@ -20,7 +20,7 @@ const NAV_ITEMS = [
   { label: "Chat", href: "/chat" },
   { label: "Titanic", href: "/titanic" },
   { label: "Saju", href: "/saju" },
-  { label: "CCTV", href: null }, // 아직 화면이 없는 비활성 항목
+  { label: "CCTV", href: "/cctv" },
 ] as const;
 
 const NAV_ITEM_CLASS = "rounded-full border border-transparent px-3 py-1.5 sm:px-4";
@@ -47,18 +47,6 @@ export function AppHeader() {
           className="order-last flex w-full items-center justify-center gap-1 text-sm font-medium md:order-none md:w-auto"
         >
           {NAV_ITEMS.map(({ label, href }) => {
-            if (!href) {
-              return (
-                <span
-                  key={label}
-                  aria-disabled="true"
-                  title="준비 중"
-                  className={cn(NAV_ITEM_CLASS, "cursor-not-allowed text-foreground/55")}
-                >
-                  {label}
-                </span>
-              );
-            }
             const active = pathname === href || pathname.startsWith(`${href}/`);
             return (
               <Link

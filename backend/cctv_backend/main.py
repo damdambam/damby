@@ -1,10 +1,16 @@
 # main python file for Cctv
 
+import sys
+from pathlib import Path
+
+# Vercel(이 폴더 기준)과 프로젝트 루트 실행 모두에서 내부 모듈을 찾도록 합니다.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.cctv_backend.controllers.cctv_controller import router as cctv_router
+from controllers.cctv_controller import router as cctv_router
 
 app = FastAPI(title="Cctv Backend")
 app.include_router(cctv_router)

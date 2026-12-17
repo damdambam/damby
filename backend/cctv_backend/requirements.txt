@@ -4,3 +4,4 @@ pandas
 openpyxl
 httpx
 python-dotenv
+folium

@@ -1,4 +1,4 @@
-from backend.cctv_backend.models.cctv_model import CctvModel, read_cctv_by_district
+from models.cctv_model import CctvModel, read_cctv_by_district
 
 
 class CCTVServie:
