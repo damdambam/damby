@@ -12,13 +12,22 @@ const BACKEND_URLS: Partial<Record<keyof typeof BACKEND_PORTS, string>> = {
   launcher: process.env.NEXT_PUBLIC_LAUNCHER_API_URL,
 };
 
+function getBaseUrl(backend: keyof typeof BACKEND_PORTS) {
+  return BACKEND_URLS[backend] || `http://${window.location.hostname}:${BACKEND_PORTS[backend]}`;
+}
+
+// Google 로그인은 화면 전체가 이동해야 해서 fetch 대신 백엔드 주소로 이동합니다.
+export function startGoogleLogin() {
+  const loginUrl = new URL("/auth/google", getBaseUrl("main"));
+  window.location.assign(loginUrl.href);
+}
+
 export async function api<T>(
   path: string,
   body?: object,
   backend: keyof typeof BACKEND_PORTS = "main",
 ): Promise<T> {
-  const baseUrl = BACKEND_URLS[backend] || `http://${window.location.hostname}:${BACKEND_PORTS[backend]}`;
-  const response = await fetch(`${baseUrl}${path}`, {
+  const response = await fetch(`${getBaseUrl(backend)}${path}`, {
     credentials: "include",
     ...(body && {
       method: "POST",

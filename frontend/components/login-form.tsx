@@ -3,8 +3,9 @@
 import { useState } from "react"
 import Image from "next/image"
 import type { FormEvent } from "react"
-import { api } from "@/lib/api"
+import { api, startGoogleLogin } from "@/lib/api"
 import { cn } from "@/lib/utils"
+import type { SessionUser } from "@/store/auth-store"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import {
@@ -17,15 +18,17 @@ import {
 import { Input } from "@/components/ui/input"
 
 type LoginFormProps = Omit<React.ComponentProps<"div">, "onSubmit"> & {
-  onLogin: (email: string) => void
+  onLogin: (user: SessionUser) => void
+  initialError?: string
 }
 
 export function LoginForm({
   className,
   onLogin,
+  initialError = "",
   ...props
 }: LoginFormProps) {
-  const [error, setError] = useState("")
+  const [error, setError] = useState(initialError)
   const [pending, setPending] = useState(false)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -45,8 +48,8 @@ export function LoginForm({
     setPending(true)
 
     try {
-      const user = await api<{ email: string }>("/login", { email, password })
-      onLogin(user.email)
+      const user = await api<SessionUser>("/login", { email, password })
+      onLogin(user)
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "로그인에 실패했습니다."
@@ -135,7 +138,8 @@ export function LoginForm({
                 <Button
                   variant="outline"
                   type="button"
-                  onClick={handleUnsupportedMethod}
+                  onClick={startGoogleLogin}
+                  disabled={pending}
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                     <path

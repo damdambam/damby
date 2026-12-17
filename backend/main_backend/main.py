@@ -1,13 +1,18 @@
 # main python file
 
+import base64
 from datetime import datetime
+import hashlib
 import os
 from pathlib import Path
 import re
+import secrets
+from urllib.parse import urlencode
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 import httpx
 from pydantic import BaseModel
 from supabase import create_client
@@ -23,6 +28,12 @@ SUPABASE_PUBLISHABLE_KEY = os.getenv("SUPABASE_PUBLISHABLE_KEY", "")
 COOKIE_NAME = "sb_access_token"
 # 배포(https) 환경에서만 true로 설정합니다. 로컬 http에서는 Secure 쿠키가 저장되지 않습니다.
 COOKIE_SECURE = os.getenv("COOKIE_SECURE", "").lower() == "true"
+# Google 로그인 후 돌아올 주소입니다. 배포 환경에서는 환경변수로 설정합니다.
+BACKEND_URL = os.getenv("BACKEND_URL", "http://127.0.0.1:8080").rstrip("/")
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://127.0.0.1:5173").rstrip("/")
+VERIFIER_COOKIE_NAME = "oauth_code_verifier"
+# 관리자 화면에 접속할 수 있는 계정입니다. 설정하지 않으면 아무도 관리자가 아닙니다.
+ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "").strip().lower()
 
 app = FastAPI()
 FRONTEND_ORIGINS = ["http://127.0.0.1:5173", "http://localhost:5173", "https://askdamby.com", "https://www.askdamby.com"]
@@ -105,6 +116,11 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class SessionUser(BaseModel):
+    email: str
+    is_admin: bool
+
+
 class Question(BaseModel):
     question: str
 
@@ -145,7 +161,30 @@ def _verify_supabase_user(request: Request) -> dict:
     return user
 
 
-@app.post("/login")
+def _to_session_user(user: dict) -> SessionUser:
+    email = user.get("email") or ""
+    return SessionUser(email=email, is_admin=bool(ADMIN_EMAIL) and email.lower() == ADMIN_EMAIL)
+
+
+def _verify_admin_user(user: dict = Depends(_verify_supabase_user)) -> dict:
+    if not _to_session_user(user).is_admin:
+        raise HTTPException(status_code=403, detail="관리자만 사용할 수 있습니다.")
+    return user
+
+
+def _set_session_cookie(response: Response, access_token: str, expires_in: int) -> None:
+    response.set_cookie(
+        key=COOKIE_NAME,
+        value=access_token,
+        httponly=True,
+        secure=COOKIE_SECURE,
+        samesite="lax",
+        path="/",
+        max_age=expires_in,
+    )
+
+
+@app.post("/login", response_model=SessionUser)
 def login(data: LoginRequest, response: Response):
     _require_supabase_config()
     email = data.email.strip()
@@ -180,21 +219,75 @@ def login(data: LoginRequest, response: Response):
     if not access_token or not isinstance(user, dict):
         raise HTTPException(status_code=401, detail="Supabase 인증 승인을 받지 못했습니다.")
 
+    _set_session_cookie(response, access_token, int(payload.get("expires_in", 3600)))
+    return _to_session_user(user)
+
+
+@app.get("/auth/google")
+def google_login():
+    _require_supabase_config()
+    # PKCE: 로그인을 시작한 브라우저만 콜백을 완료할 수 있도록 검증값을 쿠키에 보관합니다.
+    code_verifier = secrets.token_urlsafe(64)
+    digest = hashlib.sha256(code_verifier.encode()).digest()
+    query = urlencode(
+        {
+            "provider": "google",
+            "redirect_to": f"{BACKEND_URL}/auth/callback",
+            "code_challenge": base64.urlsafe_b64encode(digest).rstrip(b"=").decode(),
+            "code_challenge_method": "s256",
+        }
+    )
+    response = RedirectResponse(f"{SUPABASE_URL}/auth/v1/authorize?{query}", status_code=302)
     response.set_cookie(
-        key=COOKIE_NAME,
-        value=access_token,
+        key=VERIFIER_COOKIE_NAME,
+        value=code_verifier,
         httponly=True,
         secure=COOKIE_SECURE,
         samesite="lax",
-        path="/",
-        max_age=int(payload.get("expires_in", 3600)),
+        path="/auth",
+        max_age=600,
     )
-    return {"email": user.get("email") or email}
+    return response
 
 
-@app.get("/me")
+def _exchange_oauth_code(code: str, code_verifier: str) -> dict | None:
+    """Supabase가 승인한 경우에만 세션 정보를 반환합니다."""
+    if not code or not code_verifier:
+        return None
+    try:
+        res = httpx.post(
+            f"{SUPABASE_URL}/auth/v1/token?grant_type=pkce",
+            headers=_supabase_headers(),
+            json={"auth_code": code, "code_verifier": code_verifier},
+            timeout=10.0,
+        )
+    except httpx.HTTPError:
+        return None
+    if res.status_code != 200:
+        return None
+    payload = res.json()
+    return payload if payload.get("access_token") and isinstance(payload.get("user"), dict) else None
+
+
+@app.get("/auth/callback")
+def google_callback(request: Request, code: str = ""):
+    _require_supabase_config()
+    session = _exchange_oauth_code(code, request.cookies.get(VERIFIER_COOKIE_NAME, ""))
+    if session:
+        landing_path = "/admin" if _to_session_user(session["user"]).is_admin else "/chat"
+        response = RedirectResponse(f"{FRONTEND_URL}{landing_path}", status_code=302)
+        _set_session_cookie(response, session["access_token"], int(session.get("expires_in", 3600)))
+    else:
+        response = RedirectResponse(f"{FRONTEND_URL}/login?error=google", status_code=302)
+    response.delete_cookie(
+        key=VERIFIER_COOKIE_NAME, path="/auth", secure=COOKIE_SECURE, httponly=True, samesite="lax"
+    )
+    return response
+
+
+@app.get("/me", response_model=SessionUser)
 def me(user: dict = Depends(_verify_supabase_user)):
-    return {"email": user.get("email", "")}
+    return _to_session_user(user)
 
 
 @app.post("/logout")

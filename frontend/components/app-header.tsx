@@ -93,6 +93,7 @@ export function AppHeader() {
 
 function UserMenu({ userEmail }: { userEmail: string }) {
   const router = useRouter();
+  const isAdmin = useAuthStore((state) => state.isAdmin);
   const logout = useAuthStore((state) => state.logout);
 
   return (
@@ -107,6 +108,7 @@ function UserMenu({ userEmail }: { userEmail: string }) {
           <DropdownMenuLabel className="truncate">{userEmail}</DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
+        {isAdmin && <DropdownMenuItem render={<Link href="/admin" />}>ADMIN</DropdownMenuItem>}
         <DropdownMenuItem
           onClick={async () => {
             await logout();

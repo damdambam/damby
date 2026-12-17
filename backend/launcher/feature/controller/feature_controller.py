@@ -2,10 +2,10 @@ from fastapi import APIRouter, Depends, HTTPException, UploadFile
 
 from backend.launcher.feature.model.feature_model import FeatureUploadResponse
 from backend.launcher.feature.service.feature_service import MAX_FILE_BYTES, FeatureFileError, FeatureService
-from backend.main_backend.main import _verify_supabase_user
+from backend.main_backend.main import _verify_admin_user
 
-# 로그인한 사용자만 파일을 올릴 수 있도록 메인 백엔드의 세션 검증을 그대로 사용합니다.
-router = APIRouter(prefix="/feature", tags=["feature"], dependencies=[Depends(_verify_supabase_user)])
+# 관리자만 파일을 올릴 수 있도록 메인 백엔드의 관리자 검증을 그대로 사용합니다.
+router = APIRouter(prefix="/feature", tags=["feature"], dependencies=[Depends(_verify_admin_user)])
 service = FeatureService()
 
 

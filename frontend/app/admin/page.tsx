@@ -18,7 +18,7 @@ const ADMIN_TABS = [
 
 export default function AdminPage() {
   return (
-    <AuthGate>
+    <AuthGate adminOnly>
       <AdminContent />
     </AuthGate>
   );
