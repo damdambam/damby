@@ -1,17 +1,12 @@
 from fastapi import APIRouter
 
 from backend.cctv_backend.models.cctv_model import CctvModel
-from backend.cctv_backend.services.cctv_service import CctvService
+from backend.cctv_backend.services.cctv_service import CCTVServie
 
 router = APIRouter()
-service = CctvService()
+service = CCTVServie()
 
 
-@router.get("/cctv", response_model=CctvModel)
+@router.get("/cctv", response_model=list[CctvModel])
 def get_cctv():
-    return service.fetch_initial_data()
-
-
-@router.post("/cctv/increment", response_model=CctvModel)
-def increment_cctv(current: CctvModel):
-    return service.increment(current)
+    return service.fetch_cctv_by_district()

@@ -1,10 +1,9 @@
-from backend.cctv_backend.models.cctv_model import CctvModel
+from backend.cctv_backend.models.cctv_model import CctvModel, read_cctv_by_district
 
 
-class CctvService:
-    def fetch_initial_data(self) -> CctvModel:
-        # TODO: 데이터 조회 로직 구현
-        return CctvModel()
+class CCTVServie:
+    def __init__(self):
+        pass
 
-    def increment(self, current: CctvModel) -> CctvModel:
-        return current.model_copy(update={"count": current.count + 1})
+    def fetch_cctv_by_district(self) -> list[CctvModel]:
+        return read_cctv_by_district()
