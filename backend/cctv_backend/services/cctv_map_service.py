@@ -6,7 +6,7 @@ from branca.element import Element
 import folium
 import pandas as pd
 
-from models.cctv_map_model import CctvMapResponse, DistrictValue, MapMetric
+from models.cctv_map_model import CctvMapResponse, DistrictStats, MapMetric
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 MERGE_FILE = DATA_DIR / "merge.csv"
@@ -37,11 +37,14 @@ MAP_STYLE = """
 class CctvMapService:
     def create_map(self, metric: MapMetric) -> CctvMapResponse:
         data = pd.read_csv(MERGE_FILE, encoding="utf-8-sig").set_index("district")
-        ranked = data[metric].sort_values(ascending=False)
+        ranked = data.sort_values(metric, ascending=False)
         return CctvMapResponse(
             metric=metric,
             colors=COLORS,
-            districts=[DistrictValue(district=name, value=value) for name, value in ranked.items()],
+            districts=[
+                DistrictStats(district=name, **{key: int(row[key]) for key in METRIC_LABELS})
+                for name, row in ranked.iterrows()
+            ],
             map_html=self._draw(data, metric),
         )
 
@@ -75,6 +78,12 @@ class CctvMapService:
                 class_name="district-tooltip",
             ),
         ).add_to(seoul)
+        # 구를 클릭하면 지도를 담은 화면에 구 이름을 알린다. 지도 스크립트가 모두 실행된 뒤에 연결한다.
+        seoul.get_root().script.add_child(Element(
+            'document.addEventListener("DOMContentLoaded", () => {'
+            f' {layer.get_name()}.on("click", (event) => window.parent.postMessage('
+            '{ type: "district_select", district: event.propagatedFrom.feature.properties.name }, "*")); });'
+        ))
         for feature in geo["features"]:
             is_dark = values[feature["properties"]["name"]] > values.min() + (values.max() - values.min()) * 0.5
             self._add_label(seoul, feature, "district-label on-dark" if is_dark else "district-label")

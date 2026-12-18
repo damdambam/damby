@@ -5,9 +5,14 @@ from pydantic import BaseModel
 MapMetric = Literal["cctv_count", "occurrence_count", "arrest_count", "population_count"]
 
 
-class DistrictValue(BaseModel):
+class DistrictStats(BaseModel):
+    """구 하나의 지표별 값."""
+
     district: str
-    value: int
+    cctv_count: int
+    occurrence_count: int
+    arrest_count: int
+    population_count: int
 
 
 class CctvMapResponse(BaseModel):
@@ -15,6 +20,6 @@ class CctvMapResponse(BaseModel):
 
     metric: MapMetric
     colors: list[str]
-    # 값이 큰 순서로 정렬된 구별 값
-    districts: list[DistrictValue]
+    # 선택한 지표 값이 큰 순서로 정렬된 구별 값
+    districts: list[DistrictStats]
     map_html: str
