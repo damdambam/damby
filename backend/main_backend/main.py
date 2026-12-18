@@ -3,6 +3,7 @@
 import base64
 from datetime import datetime
 import hashlib
+import html
 import os
 from pathlib import Path
 import re
@@ -10,11 +11,13 @@ import secrets
 from urllib.parse import urlencode
 
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
+from typing import Annotated
+
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 import httpx
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from supabase import create_client
 
 try:
@@ -34,6 +37,12 @@ FRONTEND_URL = os.getenv("FRONTEND_URL", "http://127.0.0.1:5173").rstrip("/")
 VERIFIER_COOKIE_NAME = "oauth_code_verifier"
 # 관리자 화면에 접속할 수 있는 계정입니다. 설정하지 않으면 아무도 관리자가 아닙니다.
 ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "").strip().lower()
+# 관리자 화면의 이메일 전송에 사용합니다. 키는 백엔드에만 둡니다.
+RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
+RESEND_FROM_EMAIL = os.getenv("RESEND_FROM_EMAIL", "onboarding@resend.dev")
+# Resend는 base64 인코딩 후 40MB까지 받으므로 원본 기준으로 여유 있게 제한합니다.
+EMAIL_MAX_ATTACHMENTS = 10
+EMAIL_MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024
 
 app = FastAPI()
 FRONTEND_ORIGINS = ["http://127.0.0.1:5173", "http://localhost:5173", "https://askdamby.com", "https://www.askdamby.com"]
@@ -123,6 +132,16 @@ class SessionUser(BaseModel):
 
 class Question(BaseModel):
     question: str
+
+
+class EmailRequest(BaseModel):
+    to: str = Field(pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$", max_length=254)
+    subject: str = Field(min_length=1, max_length=200)
+    message: str = Field(min_length=1, max_length=10000)
+
+
+class EmailResponse(BaseModel):
+    id: str
 
 
 def _require_supabase_config() -> None:
@@ -325,3 +344,59 @@ def chat(data: Question, user: dict = Depends(_verify_supabase_user)):
         return {"answer": f"{CURRENCIES[currency]}입니다."}
 
     return {"answer": "해당 정보가 없습니다."}
+
+
+def _to_resend_attachments(files: list[UploadFile]) -> list[dict[str, str]]:
+    """업로드 파일을 Resend 첨부 형식(파일명 + base64 내용)으로 바꿉니다."""
+    if len(files) > EMAIL_MAX_ATTACHMENTS:
+        raise HTTPException(status_code=400, detail=f"첨부 파일은 {EMAIL_MAX_ATTACHMENTS}개까지 보낼 수 있습니다.")
+
+    attachments = []
+    total = 0
+    for file in files:
+        content = file.file.read(EMAIL_MAX_ATTACHMENT_BYTES + 1 - total)
+        total += len(content)
+        if total > EMAIL_MAX_ATTACHMENT_BYTES:
+            raise HTTPException(status_code=400, detail="첨부 파일은 모두 합쳐 25MB까지 보낼 수 있습니다.")
+        if not content:
+            raise HTTPException(status_code=400, detail=f"빈 파일은 첨부할 수 없습니다: {file.filename}")
+        attachments.append({
+            "filename": Path(file.filename or "attachment").name,
+            "content": base64.b64encode(content).decode(),
+        })
+    return attachments
+
+
+@app.post("/admin/email", response_model=EmailResponse)
+def send_admin_email(
+    data: Annotated[EmailRequest, Form()],
+    files: Annotated[list[UploadFile], File()] = [],
+    user: dict = Depends(_verify_admin_user),
+):
+    if not RESEND_API_KEY:
+        raise HTTPException(status_code=500, detail="Resend 설정이 누락되었습니다.")
+    attachments = _to_resend_attachments(files)
+
+    # 관리자가 입력한 일반 텍스트를 HTML로 이스케이프하고 줄바꿈만 살립니다.
+    body = "<br>".join(html.escape(line) for line in data.message.splitlines())
+    try:
+        res = httpx.post(
+            "https://api.resend.com/emails",
+            headers={"Authorization": f"Bearer {RESEND_API_KEY}"},
+            json={
+                "from": RESEND_FROM_EMAIL,
+                "to": [data.to.strip()],
+                "subject": data.subject.strip(),
+                "html": f"<p>{body}</p>",
+                **({"attachments": attachments} if attachments else {}),
+            },
+            timeout=30.0,
+        )
+    except httpx.HTTPError as exc:
+        raise HTTPException(status_code=502, detail="Resend 서버에 연결할 수 없습니다.") from exc
+
+    payload = res.json() if res.headers.get("content-type", "").startswith("application/json") else {}
+    if res.status_code != 200 or not payload.get("id"):
+        reason = payload.get("message") or "이메일을 전송하지 못했습니다."
+        raise HTTPException(status_code=400, detail=f"Resend가 전송을 거부했습니다: {reason}")
+    return EmailResponse(id=payload["id"])

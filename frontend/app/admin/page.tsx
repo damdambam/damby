@@ -7,7 +7,9 @@ import { AuthGate } from "@/components/auth-gate";
 import { CrystalBallIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Toaster } from "@/components/ui/toast";
 import { useAuthStore } from "@/store/auth-store";
+import { EmailDialog } from "./email-dialog";
 
 const ADMIN_TABS = [
   { id: "first", label: "First Tab", tint: "[--tint:var(--color-sky)]" },
@@ -30,6 +32,7 @@ function AdminContent() {
   return (
     <div className="flex min-h-svh flex-col">
       <AppHeader />
+      <Toaster />
 
       <main className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-6 pb-16 pt-8 md:px-10">
         {/* Left Vertical Circular Sidebar (PPT Slide 3) */}
@@ -72,6 +75,7 @@ function AdminContent() {
           >
             <FileSpreadsheet className="size-4" />
           </Link>
+          <EmailDialog />
           <span
             title="Settings"
             className="glass-button flex size-10 items-center justify-center rounded-full border"
