@@ -114,7 +114,7 @@ export default function LandingPage() {
           tab={
             <>
               <CrystalBallIcon className="size-3.5" />
-              <Link href="/saju">SAJU · FORTUNE READING</Link>
+              <Link href="/persona">SAJU · FORTUNE READING</Link>
             </>
           }
         >
@@ -130,7 +130,7 @@ export default function LandingPage() {
             <p className="max-w-sm text-sm leading-relaxed">
               Check your zodiac, five elements, and personalized fortune archive.
             </p>
-            <Link href="/saju" className={`${OPEN_LINK_CLASS} shrink-0`}>
+            <Link href="/persona" className={`${OPEN_LINK_CLASS} shrink-0`}>
               Open Folder
               <ArrowUpRight className="size-4" aria-hidden="true" />
             </Link>

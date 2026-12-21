@@ -55,7 +55,7 @@ function AdminContent() {
             <Ship className="size-4" />
           </Link>
           <Link
-            href="/saju"
+            href="/persona"
             title="Saju"
             className="glass-button flex size-10 items-center justify-center rounded-full border [--tint:var(--color-blush)]"
           >
@@ -142,7 +142,7 @@ function AdminContent() {
                       </p>
                     </Link>
                     <Link
-                      href="/saju"
+                      href="/persona"
                       className="glass rounded-2xl p-5 text-left hover:brightness-[1.04] [--tint:var(--color-blush)]"
                     >
                       <p className="text-sm font-semibold">SAJU</p>

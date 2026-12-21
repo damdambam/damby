@@ -4,13 +4,14 @@ export class ApiError extends Error {
   }
 }
 
-const BACKEND_PORTS = { main: 8080, titanic: 8081, cctv: 8082, launcher: 8083 } as const;
+const BACKEND_PORTS = { main: 8080, titanic: 8081, cctv: 8082, launcher: 8083, persona: 8084 } as const;
 // 배포 환경에서는 환경변수의 백엔드 주소를 사용하고, 없으면 로컬 포트로 연결합니다.
 const BACKEND_URLS: Partial<Record<keyof typeof BACKEND_PORTS, string>> = {
   main: process.env.NEXT_PUBLIC_API_URL,
   titanic: process.env.NEXT_PUBLIC_TITANIC_API_URL,
   cctv: process.env.NEXT_PUBLIC_CCTV_API_URL,
   launcher: process.env.NEXT_PUBLIC_LAUNCHER_API_URL,
+  persona: process.env.NEXT_PUBLIC_PERSONA_API_URL,
 };
 
 function getBaseUrl(backend: keyof typeof BACKEND_PORTS) {

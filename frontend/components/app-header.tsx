@@ -19,7 +19,7 @@ import { useAuthStore } from "@/store/auth-store";
 const NAV_ITEMS = [
   { label: "Chat", href: "/chat" },
   { label: "Titanic", href: "/titanic" },
-  { label: "Saju", href: "/saju" },
+  { label: "Saju", href: "/persona" },
   { label: "CCTV", href: "/cctv" },
 ] as const;
 
