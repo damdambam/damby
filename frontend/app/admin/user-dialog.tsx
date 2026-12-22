@@ -90,16 +90,16 @@ export function UserDialog() {
             />
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="user-password">비밀번호 (숫자 6자리)</Label>
+            <Label htmlFor="user-password">비밀번호 (숫자 10자리)</Label>
             <Input
               id="user-password"
               type="password"
               required
               inputMode="numeric"
               autoComplete="new-password"
-              pattern="\d{6}"
-              maxLength={6}
-              title="숫자 6자리를 입력해 주세요."
+              pattern="\d{10}"
+              maxLength={10}
+              title="숫자 10자리를 입력해 주세요."
               value={user.password}
               // 숫자가 아닌 문자는 입력되지 않게 걸러냅니다.
               onChange={(event) => setUser({ ...user, password: event.target.value.replace(/\D/g, "") })}

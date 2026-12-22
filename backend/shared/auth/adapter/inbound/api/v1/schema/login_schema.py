@@ -7,8 +7,8 @@ class LoginRequest(BaseModel):
 
 
 class PasswordRequest(BaseModel):
-    # 새 비밀번호는 8자 이상입니다. Supabase 비밀번호 최대 길이는 72바이트입니다.
-    password: str = Field(min_length=8, max_length=72)
+    # 새 비밀번호는 Supabase 최소 길이(10자) 이상입니다. Supabase 비밀번호 최대 길이는 72바이트입니다.
+    password: str = Field(min_length=10, max_length=72)
 
 
 class SessionUser(BaseModel):

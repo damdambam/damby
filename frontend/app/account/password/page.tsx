@@ -12,7 +12,7 @@ import { api } from "@/lib/api";
 import { useAuthStore, type SessionUser } from "@/store/auth-store";
 
 // 백엔드 PasswordRequest와 같은 규칙입니다.
-const MIN_PASSWORD_LENGTH = 8;
+const MIN_PASSWORD_LENGTH = 10;
 
 export default function PasswordPage() {
   return (
