@@ -4,7 +4,7 @@ import httpx
 import pandas as pd
 from dotenv import dotenv_values
 
-ENV_FILE = Path(__file__).resolve().parents[5] / "main_backend" / ".env"
+ENV_FILE = Path(__file__).resolve().parents[5] / "Admin" / "main_backend" / ".env"
 GEOCODE_URL = "https://maps.googleapis.com/maps/api/geocode/json"
 
 # 서울 31개 경찰서. crime.csv에는 관서명이 없어서 직접 적었다.

@@ -173,7 +173,7 @@ Set-Location "frontend"
 npm run start          # 별도 터미널에서 실행 (Step 4 빌드 후)
 npm run check:routes
 ```
-- **통과 기준**: 모든 화면 경로(`/`, `/login`, `/admin`, `/chat`, `/titanic`, `/saju`)가 `200`으로 응답하고 `ROUTES_CHECK_OK`가 출력됨.
+- **통과 기준**: 모든 화면 경로(`/`, `/login`, `/admin`, `/chat`, `/titanic`, `/persona`)가 `200`으로 응답하고 `ROUTES_CHECK_OK`가 출력됨.
 - 백엔드(`:8080`)를 실행한 상태에서 로그인 → 관리자 화면 → 채팅 → 로그아웃 흐름을 확인합니다. 실행하지 못한 경우 사유와 함께 보고합니다.
 
 ---
