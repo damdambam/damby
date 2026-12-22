@@ -18,7 +18,7 @@ $py = "C:\Users\AMY\anaconda3\envs\venv\python.exe"
 | Chat | `backend/spokes/Workspace/chat_backend` | 8083 | 없음 |
 | 페르소나 | `backend/spokes/Guest/persona_backend` | 8084 | 없음 |
 
-메인 서버는 `backend/shared/auth`, `backend/spokes/Admin/admin_backend`, `backend/spokes/Workspace/chat_backend`(이전 완료 전까지 임시), `backend/spokes/Launcher/feature`를 함께 실행합니다.
+메인 서버는 `backend/shared/auth`, `backend/spokes/Admin/admin_backend`, `backend/spokes/Launcher/feature`를 함께 실행합니다.
 
 ## 1. 의존성 설치 (백엔드마다)
 

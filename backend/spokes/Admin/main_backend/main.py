@@ -15,12 +15,10 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend.shared.auth.adapter.inbound.api.v1.router.login_router import router as login_router
 from backend.spokes.Admin.admin_backend.adapter.inbound.api.v1.router.email_router import router as email_router
-from backend.spokes.Workspace.chat_backend.adapter.inbound.api.v1.router.chat_router import router as chat_router
 from backend.spokes.Launcher.feature.adapter.inbound.api.v1.router.feature_router import router as feature_router
 
 app = FastAPI()
 app.include_router(login_router)
-app.include_router(chat_router)
 app.include_router(email_router)
 app.include_router(feature_router)
 
