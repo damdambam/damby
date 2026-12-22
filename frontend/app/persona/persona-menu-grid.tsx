@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/pixel-icons";
 import { Badge } from "@/components/ui/badge";
 import { PERSONA_MENUS } from "./persona-menus";
 
@@ -12,10 +12,10 @@ export function PersonaMenuGrid() {
           <li key={slug}>
             <Link
               href={`/persona/${slug}`}
-              className="group glass block h-full overflow-hidden rounded-3xl outline-none transition-transform hover:-translate-y-1 focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              className="group pixel-box block h-full overflow-hidden transition-transform hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
             >
               <Image
-                src={`/images/persona-${slug}.jpg`}
+                src={`/images/persona-${slug}.png`}
                 alt=""
                 width={900}
                 height={600}

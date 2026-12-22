@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/pixel-icons";
 import { AppHeader } from "@/components/app-header";
 import { PERSONA_MENUS } from "../persona-menus";
 
@@ -27,7 +27,7 @@ export default async function PersonaMenuPage({ params }: { params: Promise<{ me
           <span aria-current="page" className="font-semibold text-foreground">{current.title}</span>
         </nav>
 
-        <section aria-labelledby="persona-menu-title" className="glass min-h-[460px] flex-1 rounded-3xl p-4 sm:p-6">
+        <section aria-labelledby="persona-menu-title" className="pixel-box min-h-[460px] flex-1 p-4 sm:p-6">
           <h1 id="persona-menu-title" className="text-2xl font-medium tracking-tight sm:text-3xl">
             {current.title}
           </h1>

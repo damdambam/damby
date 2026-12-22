@@ -1,6 +1,6 @@
 """naming-convention.md 규칙: backend/ 아래 빈 .py 파일을 파스칼 표기 클래스 스텁으로 채운다.
 
-*_controller.py, __init__.py, main.py는 제외한다.
+*_controller.py, *_router.py, __init__.py, main.py는 제외한다.
 Claude Code 훅(UserPromptSubmit, SessionStart)에서 실행된다.
 """
 
@@ -15,7 +15,7 @@ SKIP_NAMES = {"__init__.py", "main.py"}
 
 filled = []
 for path in (ROOT / "backend").rglob("*.py"):
-    if SKIP_DIRS & set(path.parts) or path.name in SKIP_NAMES or path.name.endswith("_controller.py"):
+    if SKIP_DIRS & set(path.parts) or path.name in SKIP_NAMES or path.name.endswith(("_controller.py", "_router.py")):
         continue
     if path.stat().st_size or not path.stem.isidentifier():
         continue

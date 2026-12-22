@@ -54,9 +54,9 @@ export function FeatureTable() {
   return (
     <section
       aria-labelledby="feature-table-title"
-      className="glass rounded-3xl p-4 sm:p-6"
+      className="pixel-box p-4 sm:p-6"
     >
-      <header className="flex flex-wrap items-baseline justify-between gap-2 border-b pb-4">
+      <header className="flex flex-wrap items-baseline justify-between gap-2 pixel-divider pb-4">
         <div>
           <h1 id="feature-table-title" className="text-2xl font-medium tracking-tight sm:text-3xl">
             피처 엔지니어링
@@ -77,9 +77,9 @@ export function FeatureTable() {
       )}
 
       {features && (
-        <div className="mt-4 overflow-x-auto rounded-2xl border bg-white/40">
+        <div className="mt-4 overflow-x-auto pixel-box tint-surface">
           <table className="w-full min-w-[56rem] text-left text-sm tabular-nums">
-            <thead className="bg-[#dfe1f1] text-muted-foreground">
+            <thead className="bg-table-head text-muted-foreground">
               <tr>
                 <th className="px-3 py-2 font-semibold">사용</th>
                 <th className="px-3 py-2 font-semibold">피처</th>
@@ -97,7 +97,7 @@ export function FeatureTable() {
                 return (
                   <tr
                     key={f.feature_name}
-                    className={`border-t even:bg-white/35 ${row?.use ? "" : "text-muted-foreground/70"}`}
+                    className={`pixel-divider-t even:bg-secondary ${row?.use ? "" : "text-muted-foreground/70"}`}
                   >
                     <td className="px-3 py-2">
                       <input

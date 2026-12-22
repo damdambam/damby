@@ -1,4 +1,4 @@
-import { Ship } from "lucide-react";
+import { Ship } from "@/components/pixel-icons";
 import { AppHeader } from "@/components/app-header";
 import { Badge } from "@/components/ui/badge";
 import { ModelAccuracy } from "./model-accuracy";
@@ -31,7 +31,7 @@ export default function TitanicPage() {
             </div>
             <Badge
               variant="outline"
-              className="glass-button h-7 px-3 [--tint:var(--color-blush)]"
+              className="pixel-btn h-7 px-3 tint-blush"
             >
               실습 프로젝트 01
             </Badge>
@@ -43,7 +43,7 @@ export default function TitanicPage() {
             <TitanicToc />
           </div>
 
-          <div className="glass rounded-3xl p-4 sm:p-6">
+          <div className="pixel-box p-4 sm:p-6">
             <ol
               aria-label="프로젝트 진행 단계"
               className="grid grid-cols-2 gap-3 pb-5 text-sm font-medium text-muted-foreground lg:grid-cols-4"
@@ -60,7 +60,7 @@ export default function TitanicPage() {
             <div className="mt-4 grid gap-4 lg:grid-cols-2">
               <section
                 aria-labelledby="model-accuracy-title"
-                className="glass min-w-0 rounded-2xl p-5 [--tint:var(--color-lavender)]"
+                className="pixel-box min-w-0 p-5 tint-lavender"
               >
                 <h2 id="model-accuracy-title" className="scroll-mt-6 text-lg font-semibold">
                   알고리즘 성능 비교
@@ -73,7 +73,7 @@ export default function TitanicPage() {
 
               <section
                 aria-labelledby="survival-prediction-title"
-                className="glass min-w-0 rounded-2xl p-5 [--tint:var(--color-peach)]"
+                className="pixel-box min-w-0 p-5 tint-peach"
               >
                 <h2 id="survival-prediction-title" className="scroll-mt-6 text-lg font-semibold">
                   나의 생존 가능성 예측

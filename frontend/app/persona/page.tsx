@@ -23,7 +23,7 @@ export default function PersonaPage() {
             }
           >
             <Card className="flex-1 sm:p-2">
-              <CardHeader className="flex items-center gap-3 border-b">
+              <CardHeader className="flex items-center gap-3 pixel-divider">
                 <CrystalBallIcon className="size-7" />
                 <div>
                   <CardTitle className="text-xl font-semibold sm:text-2xl">사주 풀이</CardTitle>
@@ -38,13 +38,13 @@ export default function PersonaPage() {
           </GlassFolder>
 
           <Image
-            src="/images/glass-orb.jpg"
+            src="/images/glass-orb.png"
             alt=""
             width={1600}
             height={1000}
             preload
             sizes="(min-width: 1024px) 60vw, 90vw"
-            className="aspect-[16/10] w-full rounded-3xl object-cover shadow-[0_18px_30px_-18px_rgb(45_45_70/0.5)] lg:aspect-auto lg:h-full"
+            className="aspect-[16/10] w-full object-cover lg:aspect-auto lg:h-full"
           />
         </div>
 

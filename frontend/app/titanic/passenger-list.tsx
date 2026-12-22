@@ -51,9 +51,9 @@ export function PassengerList({
   return (
     <section
       aria-labelledby="passenger-list-title"
-      className="glass rounded-3xl p-4 sm:p-6"
+      className="pixel-box p-4 sm:p-6"
     >
-      <header className="flex flex-wrap items-baseline justify-between gap-2 border-b pb-4">
+      <header className="flex flex-wrap items-baseline justify-between gap-2 pixel-divider pb-4">
         <h1 id="passenger-list-title" className="text-2xl font-medium tracking-tight sm:text-3xl">
           {title}
         </h1>
@@ -69,9 +69,9 @@ export function PassengerList({
       )}
 
       {passengers && (
-        <div className="mt-4 max-h-[70svh] overflow-auto rounded-2xl border bg-white/40">
+        <div className="mt-4 max-h-[70svh] overflow-auto pixel-box tint-surface">
           <table className="w-full min-w-[56rem] text-left text-sm tabular-nums [&_th]:whitespace-nowrap">
-            <thead className="sticky top-0 bg-[#dfe1f1] text-muted-foreground">
+            <thead className="sticky top-0 bg-table-head text-muted-foreground">
               <tr>
                 <th className="px-3 py-2 font-semibold">번호</th>
                 {showSurvived && <th className="px-3 py-2 font-semibold">생존</th>}
@@ -89,7 +89,7 @@ export function PassengerList({
             </thead>
             <tbody>
               {passengers.map((p) => (
-                <tr key={p.passenger_id} className="border-t even:bg-white/35">
+                <tr key={p.passenger_id} className="pixel-divider-t even:bg-secondary">
                   <td className="px-3 py-2">{p.passenger_id}</td>
                   {showSurvived && (
                     <td className={p.survived === 1 ? "px-3 py-2 text-emerald-700" : "px-3 py-2 text-rose-700"}>

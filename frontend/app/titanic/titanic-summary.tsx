@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/pixel-icons";
 import { api } from "@/lib/api";
 
 const DATA_SUMMARY = [
@@ -41,7 +41,7 @@ export function TitanicSummary() {
         {DATA_SUMMARY.map(({ label, key, unit, href }) => {
           const value = summary ? `${summary[key]}${unit}` : "—";
           return (
-            <div key={key} className="glass rounded-2xl p-4">
+            <div key={key} className="pixel-box p-4">
               <dt className="text-sm text-muted-foreground">{label}</dt>
               <dd className="mt-1 text-xl font-semibold tabular-nums sm:text-2xl">
                 {href ? (
@@ -58,7 +58,7 @@ export function TitanicSummary() {
       </dl>
       <Link
         href="/titanic/features"
-        className="mt-3 flex items-center justify-between glass rounded-2xl p-4 [--tint:var(--color-mint)] hover:brightness-[1.03]"
+        className="mt-3 flex items-center justify-between pixel-box p-4 tint-mint hover:bg-(--tint-hover)"
       >
         <span>
           <span className="block text-sm text-muted-foreground">피처 엔지니어링</span>

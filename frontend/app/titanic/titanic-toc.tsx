@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { List, X } from "lucide-react";
+import { List, X } from "@/components/pixel-icons";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -37,7 +37,7 @@ const TOC_GROUPS: { title: string; items: TocItem[] }[] = [
   },
 ];
 
-const ITEM_CLASS = "flex gap-3 rounded-xl border border-transparent px-3 py-2.5 text-sm";
+const ITEM_CLASS = "flex gap-3 border-2 px-3 py-2.5 text-sm";
 
 function subscribeHash(onChange: () => void) {
   window.addEventListener("hashchange", onChange);
@@ -59,7 +59,7 @@ export function TitanicToc() {
 
     if (!href) {
       return (
-        <span aria-disabled="true" className={cn(ITEM_CLASS, "text-muted-foreground/70")}>
+        <span aria-disabled="true" className={cn(ITEM_CLASS, "border-transparent text-muted-foreground/70")}>
           {content}
         </span>
       );
@@ -70,8 +70,7 @@ export function TitanicToc() {
       "aria-current": active ? ("page" as const) : undefined,
       className: cn(
         ITEM_CLASS,
-        "text-muted-foreground hover:bg-white/50",
-        active && "glass-button border font-semibold text-foreground [--tint:var(--color-lavender)]",
+        active ? "pixel-btn font-semibold text-foreground tint-lavender" : "border-transparent text-muted-foreground hover:bg-secondary",
       ),
     };
 
@@ -90,7 +89,7 @@ export function TitanicToc() {
           aria-expanded={open}
           aria-controls="titanic-toc"
           onClick={() => setOpen((prev) => !prev)}
-          className="font-semibold [--tint:var(--color-sky)]"
+          className="font-semibold tint-sky"
         >
           {open ? <X aria-hidden="true" /> : <List aria-hidden="true" />}
           {open ? "목차 닫기" : "목차 열기"}
@@ -100,7 +99,7 @@ export function TitanicToc() {
         id="titanic-toc"
         aria-label="타이타닉 목차"
         hidden={!open}
-        className="glass mt-3 rounded-3xl p-4"
+        className="pixel-box mt-3 p-4"
       >
         <div className="grid gap-4 sm:grid-cols-2">
           {TOC_GROUPS.map(({ title, items }) => (

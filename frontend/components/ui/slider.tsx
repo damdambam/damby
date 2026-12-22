@@ -13,16 +13,16 @@ function Slider({ className, thumbLabel, ...props }: SliderProps) {
       <SliderPrimitive.Control className="flex h-5 w-full touch-none items-center select-none">
         <SliderPrimitive.Track
           data-slot="slider-track"
-          className="relative glass-field h-3 w-full rounded-full border"
+          className="relative pixel-border h-3 w-full bg-popover"
         >
           <SliderPrimitive.Indicator
             data-slot="slider-indicator"
-            className="glass-button absolute h-full rounded-full [--tint:#8f98ea]"
+            className="absolute h-full bg-indicator"
           />
           <SliderPrimitive.Thumb
             data-slot="slider-thumb"
             getAriaLabel={() => thumbLabel}
-            className="size-5 rounded-full border border-white bg-white shadow-[0_2px_8px_rgb(45_45_70/0.35)] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="size-5 pixel-box-sm tint-surface"
           />
         </SliderPrimitive.Track>
       </SliderPrimitive.Control>

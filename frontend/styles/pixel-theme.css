@@ -1,0 +1,174 @@
+/*
+ * Pixel UI 테마
+ * 모양(모서리·테두리·그림자·글꼴·움직임)만 정의합니다. 색은 globals.css의 기존 팔레트 변수만 참조합니다.
+ * 색 지정: tint-lavender | tint-mint | tint-peach | tint-sky | tint-blush | tint-surface
+ */
+
+@theme inline {
+    --font-pixel: var(--font-galmuri), var(--font-noto-sans-kr), monospace;
+    /* 픽셀 글꼴은 이 네 크기만 씁니다. */
+    --text-pixel-s: 12px;
+    --text-pixel-m: 16px;
+    --text-pixel-l: 24px;
+    --text-pixel-xl: 32px;
+    /* 기존 컴포넌트에 직접 적혀 있던 색을 토큰으로 옮겼습니다(값 변경 없음). */
+    --color-indicator: #9fa5db;
+    --color-table-head: #dfe1f1;
+    --color-chip: #e6e6ee;
+    --default-transition-timing-function: var(--pixel-steps);
+}
+
+:root {
+    /* 테두리·그림자 색은 팔레트에서 가장 진한 글자색입니다. */
+    --pixel-ink: var(--foreground);
+    --pixel-border-sm: 2px;
+    --pixel-border: 3px;
+    --pixel-shadow-sm: 2px 2px 0 0 var(--pixel-ink);
+    --pixel-shadow: 4px 4px 0 0 var(--pixel-ink);
+    --pixel-press: translate(2px, 2px);
+    --pixel-steps: steps(4);
+}
+
+@layer base {
+    *,
+    ::before,
+    ::after {
+        --tw-ease: var(--pixel-steps);
+    }
+
+    :focus-visible {
+        outline: 3px dashed var(--pixel-ink);
+        outline-offset: 2px;
+    }
+
+    img,
+    canvas,
+    video {
+        image-rendering: pixelated;
+    }
+
+    /* 제목·버튼·라벨·메뉴는 픽셀 글꼴. 그 안에서는 Tailwind 글자 크기를 픽셀 크기로 바꿔 끼웁니다. */
+    :where(h1, h2, h3, h4, h5, h6, button, label, legend, th, nav, [role="tab"], [role="menuitem"], [data-slot="badge"], .pixel-btn) {
+        font-family: var(--font-pixel);
+        --text-xs: var(--text-pixel-s);
+        --text-sm: var(--text-pixel-s);
+        --text-base: var(--text-pixel-m);
+        --text-lg: var(--text-pixel-m);
+        --text-xl: var(--text-pixel-l);
+        --text-2xl: var(--text-pixel-l);
+        --text-3xl: var(--text-pixel-xl);
+        --text-4xl: var(--text-pixel-xl);
+        -webkit-font-smoothing: none;
+    }
+
+    :where(button, label, legend, th, nav, [role="tab"], [role="menuitem"], [data-slot="badge"], .pixel-btn) {
+        font-size: var(--text-pixel-s);
+    }
+
+    :where(h1, h2, h3, h4, h5, h6) {
+        font-size: var(--text-pixel-m);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            animation: none !important;
+            transition: none !important;
+        }
+    }
+}
+
+@utility tint-lavender {
+    --tint: var(--color-lavender);
+    --tint-hover: var(--color-sky);
+}
+
+@utility tint-mint {
+    --tint: var(--color-mint);
+    --tint-hover: var(--color-sky);
+}
+
+@utility tint-peach {
+    --tint: var(--color-peach);
+    --tint-hover: var(--color-blush);
+}
+
+@utility tint-sky {
+    --tint: var(--color-sky);
+    --tint-hover: var(--color-lavender);
+}
+
+@utility tint-blush {
+    --tint: var(--color-blush);
+    --tint-hover: var(--color-peach);
+}
+
+@utility tint-surface {
+    --tint: var(--popover);
+    --tint-hover: var(--secondary);
+}
+
+/* 카드·패널·모달 */
+@utility pixel-box {
+    border: var(--pixel-border) solid var(--pixel-ink);
+    background-color: var(--tint, var(--popover));
+    box-shadow: var(--pixel-shadow);
+}
+
+/* 배지·작은 칩처럼 작은 상자 */
+@utility pixel-box-sm {
+    border: var(--pixel-border-sm) solid var(--pixel-ink);
+    background-color: var(--tint, var(--popover));
+    box-shadow: var(--pixel-shadow-sm);
+}
+
+/* 버튼: hover는 다른 파스텔, 누르면 2px 들어가며 그림자가 줄어듭니다. */
+@utility pixel-btn {
+    border: var(--pixel-border-sm) solid var(--pixel-ink);
+    background-color: var(--tint, var(--secondary));
+    box-shadow: var(--pixel-shadow);
+    font-family: var(--font-pixel);
+    transition-property: background-color, transform, box-shadow;
+    transition-duration: 120ms;
+    transition-timing-function: var(--pixel-steps);
+
+    &:hover {
+        background-color: var(--tint-hover, var(--color-lavender));
+    }
+
+    &:active {
+        transform: var(--pixel-press);
+        box-shadow: var(--pixel-shadow-sm);
+    }
+}
+
+/* 입력창·셀렉트 */
+@utility pixel-input {
+    border: var(--pixel-border) solid var(--pixel-ink);
+    background-color: var(--popover);
+}
+
+/* 얇은 테두리(작은 요소) */
+@utility pixel-border {
+    border: var(--pixel-border-sm) solid var(--pixel-ink);
+}
+
+/* 구분선: 아래쪽 / 위쪽 */
+@utility pixel-divider {
+    border-bottom: var(--pixel-border-sm) solid var(--pixel-ink);
+}
+
+@utility pixel-divider-t {
+    border-top: var(--pixel-border-sm) solid var(--pixel-ink);
+}
+
+@utility pixel-divider-dashed {
+    border: var(--pixel-border-sm) dashed var(--pixel-ink);
+}
+
+/* 모달 뒤 배경: 반투명 대신 4px 격자마다 2px 잉크 점을 찍는 체커 무늬 */
+@utility pixel-overlay {
+    background-image: conic-gradient(var(--pixel-ink) 0 25%, transparent 0);
+    background-size: 4px 4px;
+}

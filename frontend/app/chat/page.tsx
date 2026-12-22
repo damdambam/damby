@@ -6,16 +6,14 @@ import { GlassFolder } from "@/components/glass-folder";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { useAuthStore } from "@/store/auth-store";
 
 type Message = { role: string; text: string };
 
 type ChatResponse = { answer: string };
 
 export default function ChatPage() {
-  const clearUser = useAuthStore((state) => state.clearUser);
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [sending, setSending] = useState(false);
@@ -37,21 +35,9 @@ export default function ChatPage() {
     setSending(true);
 
     try {
-      const { answer } = await api<ChatResponse>("/chat", { question: text });
+      const { answer } = await api<ChatResponse>("/chat", { question: text }, "chat");
       setMessages((previous) => [...previous, { role: "Damby", text: answer }]);
     } catch (err) {
-      if (err instanceof ApiError && err.status === 401) {
-        // 미로그인 또는 세션 만료: 화면은 유지하고 로그인을 안내합니다.
-        clearUser();
-        setMessages((previous) => [
-          ...previous,
-          {
-            role: "안내",
-            text: "로그인 후 질문할 수 있습니다. 오른쪽 위 Login 버튼으로 로그인해 주세요.",
-          },
-        ]);
-        return;
-      }
       setMessages((previous) => [
         ...previous,
         {
@@ -87,8 +73,8 @@ export default function ChatPage() {
                     className={cn(
                       "whitespace-pre-wrap leading-relaxed",
                       mine
-                        ? "glass mt-6 mb-3 ml-auto w-fit max-w-[80%] rounded-3xl rounded-br-md px-4 py-2.5 [--tint:var(--color-lavender)]"
-                        : "glass mb-6 w-fit max-w-[90%] rounded-3xl rounded-bl-md px-4 py-2.5"
+                        ? "pixel-box mt-6 mb-3 ml-auto w-fit max-w-[80%] px-4 py-2.5 tint-lavender"
+                        : "pixel-box mb-6 w-fit max-w-[90%] px-4 py-2.5"
                     )}
                   >
                     {!mine && <strong>{message.role}</strong>}
@@ -100,7 +86,7 @@ export default function ChatPage() {
                 <p className="text-sm text-muted-foreground">Damby가 답변을 준비하고 있습니다.</p>
               )}
             </section>
-            <form onSubmit={sendQuestion} className="flex items-center gap-2 border-t pt-4">
+            <form onSubmit={sendQuestion} className="flex items-center gap-2 pixel-divider-t pt-4">
               <Label htmlFor="question" className="shrink-0">
                 질문
               </Label>

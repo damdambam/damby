@@ -59,11 +59,11 @@ export function SurvivalForm() {
           <NativeSelectOption value="3">3등석</NativeSelectOption>
         </NativeSelect>
       </div>
-      <Button type="submit" size="lg" disabled={loading} className="[--tint:var(--color-peach)]">
+      <Button type="submit" size="lg" disabled={loading} className="tint-peach">
         {loading ? "예측하는 중…" : "생존 예측하기"}
       </Button>
       {error && <p role="alert" className="text-destructive">{error}</p>}
-      <output className="grid gap-1 glass rounded-2xl p-3 text-center">
+      <output className="grid gap-1 pixel-box p-3 text-center">
         <span className="text-muted-foreground">{survived === null ? "예측 결과 예시" : "예측 결과"}</span>
         <strong className={survived === false ? "text-2xl text-rose-700 dark:text-rose-400" : "text-2xl text-emerald-700 dark:text-emerald-400"}>
           {survived === false ? "생존하지 못함" : "생존"}

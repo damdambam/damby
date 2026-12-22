@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/pixel-icons";
 import { AppHeader } from "@/components/app-header";
 import { AuthGate } from "@/components/auth-gate";
 import { FeatureUpload } from "./feature-upload";
@@ -18,8 +18,8 @@ export default function FeaturePage() {
             <span aria-current="page" className="font-semibold text-foreground">피처 작업</span>
           </nav>
 
-          <section aria-labelledby="feature-title" className="glass min-h-[460px] flex-1 rounded-3xl p-4 sm:p-6">
-            <header className="border-b pb-4">
+          <section aria-labelledby="feature-title" className="pixel-box min-h-[460px] flex-1 p-4 sm:p-6">
+            <header className="pixel-divider pb-4">
               <h1 id="feature-title" className="text-2xl font-medium tracking-tight sm:text-3xl">피처 작업</h1>
               <p className="mt-1 text-sm text-muted-foreground">
                 피처 엔지니어링에 사용할 CSV 또는 엑셀(.xlsx) 파일을 올려 주세요.

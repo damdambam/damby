@@ -67,14 +67,14 @@ export function PersonaForm() {
           </div>
         </div>
 
-        <Button type="submit" size="lg" disabled={loading} className="w-full [--tint:var(--color-blush)] sm:w-auto sm:px-8">
+        <Button type="submit" size="lg" disabled={loading} className="w-full tint-blush sm:w-auto sm:px-8">
           {loading ? "조회하는 중…" : "조회"}
         </Button>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       </form>
 
       {result && (
-        <div aria-live="polite" className="mt-8 glass rounded-2xl p-5">
+        <div aria-live="polite" className="mt-8 pixel-box p-5">
           <h2 className="text-base font-semibold">{result.name}님의 사주 조회 결과</h2>
           <dl className="mt-4 grid gap-3 sm:grid-cols-3">
             {[
@@ -82,7 +82,7 @@ export function PersonaForm() {
               ["띠", result.zodiac],
               ["오행", result.element],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-xl bg-white/55 p-3">
+              <div key={label} className="bg-popover p-3">
                 <dt className="text-xs text-muted-foreground">{label}</dt>
                 <dd className="mt-1 text-sm font-semibold">{value}</dd>
               </div>

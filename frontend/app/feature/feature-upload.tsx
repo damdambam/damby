@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type DragEvent } from "react";
-import { FileSpreadsheet, Upload } from "lucide-react";
+import { FileSpreadsheet, Upload } from "@/components/pixel-icons";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -46,7 +46,7 @@ export function FeatureUpload() {
     setResult(null);
 
     try {
-      setResult(await api<FeatureUploadResult>("/feature/upload", form, "launcher"));
+      setResult(await api<FeatureUploadResult>("/feature/upload", form));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "파일을 업로드하지 못했습니다.");
     } finally {
@@ -64,8 +64,8 @@ export function FeatureUpload() {
         onDragLeave={() => setDragging(false)}
         onDrop={dropFile}
         className={cn(
-          "flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-foreground/25 p-8 text-center transition-colors focus-within:ring-3 focus-within:ring-ring/50 hover:bg-white/40",
-          dragging && "border-ring bg-white/40",
+          "flex cursor-pointer flex-col items-center gap-2 p-8 text-center transition-colors hover:bg-secondary pixel-divider-dashed",
+          dragging && "bg-popover",
         )}
       >
         <Upload className="size-8 text-muted-foreground" aria-hidden="true" />
@@ -90,7 +90,7 @@ export function FeatureUpload() {
             <span className="truncate">{file.name}</span>
           </p>
         )}
-        <Button size="lg" disabled={!file || loading} onClick={uploadFile} className="[--tint:var(--color-mint)]">
+        <Button size="lg" disabled={!file || loading} onClick={uploadFile} className="tint-mint">
           {loading ? "업로드 중…" : "업로드"}
         </Button>
       </div>
@@ -106,12 +106,12 @@ export function FeatureUpload() {
               {result.preview_rows.length}행 미리보기
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
-              저장 위치: backend/launcher/feature/data/{result.saved_name}
+              저장 위치: backend/spokes/launcher/feature/data/{result.saved_name}
             </p>
           </header>
-          <div className="max-h-[28rem] overflow-auto rounded-2xl border bg-white/40">
+          <div className="max-h-[28rem] overflow-auto pixel-box tint-surface">
             <table className="w-full text-left text-sm whitespace-nowrap tabular-nums">
-              <thead className="sticky top-0 bg-[#dfe1f1] text-muted-foreground">
+              <thead className="sticky top-0 bg-table-head text-muted-foreground">
                 <tr>
                   {result.columns.map((column, index) => (
                     <th key={index} scope="col" className="px-3 py-2 font-semibold">{column}</th>
@@ -120,7 +120,7 @@ export function FeatureUpload() {
               </thead>
               <tbody>
                 {result.preview_rows.map((row, rowIndex) => (
-                  <tr key={rowIndex} className="border-t even:bg-white/35">
+                  <tr key={rowIndex} className="pixel-divider-t even:bg-secondary">
                     {row.map((value, index) => (
                       <td key={index} className="px-3 py-2">{value}</td>
                     ))}

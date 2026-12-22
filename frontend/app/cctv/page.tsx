@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Cctv } from "lucide-react";
+import { Cctv } from "@/components/pixel-icons";
 import { AppHeader } from "@/components/app-header";
 import { CctvMap } from "./cctv-map";
 import { CctvToc } from "./cctv-toc";
@@ -19,13 +19,13 @@ export default function CctvPage() {
         </header>
 
         <Image
-          src="/images/glass-cctv.jpg"
+          src="/images/glass-cctv.png"
           alt=""
           width={2100}
           height={700}
           preload
           sizes="(min-width: 1280px) 1200px, 100vw"
-          className="aspect-[3/1] w-full rounded-3xl object-cover shadow-[0_18px_30px_-18px_rgb(45_45_70/0.5)]"
+          className="aspect-[3/1] w-full object-cover"
         />
 
         <div className="mt-6">

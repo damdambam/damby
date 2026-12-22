@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ImagePlus, Mail, Paperclip, Send, X } from "lucide-react";
+import { ImagePlus, Mail, Paperclip, Send, X } from "@/components/pixel-icons";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -93,11 +93,11 @@ export function EmailDialog() {
       <DialogTrigger
         title="Email"
         aria-label="이메일 보내기"
-        className="glass-button flex size-10 items-center justify-center rounded-full border [--tint:var(--color-sky)]"
+        className="pixel-btn flex size-10 items-center justify-center tint-sky"
       >
         <Mail className="size-4" />
       </DialogTrigger>
-      <DialogContent className="[--tint:var(--color-sky)]">
+      <DialogContent className="tint-sky">
         <DialogTitle>이메일 보내기</DialogTitle>
         <DialogDescription>Resend로 이메일을 전송합니다.</DialogDescription>
         <form
@@ -138,7 +138,7 @@ export function EmailDialog() {
               rows={6}
               value={email.message}
               onChange={(event) => setEmail({ ...email, message: event.target.value })}
-              className="glass-field w-full resize-y rounded-2xl border px-4 py-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="pixel-input w-full resize-y px-4 py-3 text-sm"
             />
           </div>
           <div>
@@ -179,7 +179,7 @@ export function EmailDialog() {
                 {files.map((file, index) => (
                   <li
                     key={`${file.name}-${file.lastModified}-${index}`}
-                    className="flex items-center gap-2 rounded-xl border bg-white/40 px-3 py-1.5 text-xs"
+                    className="flex items-center gap-2 pixel-box tint-surface px-3 py-1.5 text-xs"
                   >
                     {file.type.startsWith("image/")
                       ? <ImagePlus aria-hidden="true" className="size-3.5 shrink-0" />
@@ -190,7 +190,7 @@ export function EmailDialog() {
                       type="button"
                       aria-label={`${file.name} 첨부 취소`}
                       onClick={() => setFiles(files.filter((_, i) => i !== index))}
-                      className="flex size-5 items-center justify-center rounded-full hover:bg-white/70"
+                      className="flex size-5 items-center justify-center hover:bg-secondary"
                     >
                       <X className="size-3" />
                     </button>

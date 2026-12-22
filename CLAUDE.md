@@ -9,8 +9,9 @@
 모든 데이터 입력과 출력은 **반드시 백엔드(`backend/`)를 단일 게이트웨이로 거쳐** 처리합니다.
 
 ### 데이터 흐름
-- **입력 흐름**: `Frontend (frontend/)` → `Backend (backend/main_backend/main.py, :8080)` → `Supabase`
-- **출력 흐름**: `Supabase` → `Backend (backend/main_backend/main.py, :8080)` → `Frontend (frontend/)`
+- **입력 흐름**: `Frontend (frontend/)` → `Backend (backend/spokes/Admin/main_backend/main.py, :8080)` → `Supabase`
+- **출력 흐름**: `Supabase` → `Backend (backend/spokes/Admin/main_backend/main.py, :8080)` → `Frontend (frontend/)`
+- **Chat**: `/chat`은 로그인 없이 사용하는 별도 백엔드(`backend/spokes/Workspace/chat_backend/main.py`, :8083)에서 처리하며 Supabase에 연결하지 않습니다.
 
 ### 절대 금지 사항 (Hard Constraints)
 1. **프론트엔드 → Supabase 직접 연결 금지**
@@ -19,7 +20,7 @@
    - 프론트엔드의 모든 API 호출은 `frontend/lib/api.ts`의 `api()`(`credentials: "include"`)를 통해서만 백엔드로 전송합니다.
    - 로그인 화면(`frontend/components/login-form.tsx`)과 채팅 화면(`frontend/app/chat/page.tsx`) 등 모든 UI는 직접 `fetch`로 외부 서비스에 접근하지 않고 백엔드 엔드포인트(`/login`, `/me`, `/logout`, `/chat` 등)만 호출합니다.
 3. **백엔드 전담 검증 및 세션 경계**
-   - `backend/main_backend/.env`의 Supabase 설정(`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` 등)은 `backend/main_backend/main.py`에서만 로드합니다.
+   - `backend/spokes/Admin/main_backend/.env`의 Supabase 설정(`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` 등)은 `backend/spokes/Admin/main_backend/main.py`에서만 로드합니다.
    - Supabase가 승인(`200 OK`)한 경우에만 `HttpOnly` 세션 쿠키(`sb_access_token`)를 발급하고, 실패·미인증·만료 요청에는 쿠키를 발급하지 않으며 `400`/`401`로 차단합니다.
    - 프론트엔드로 반환하는 모든 출력(사용자 정보, 에러 메시지, DB/API 결과)은 백엔드에서 검증·정제한 형태로만 전달합니다.
 
@@ -160,10 +161,10 @@ npm run build
 
 ### Step 5. 백엔드 인증 게이트웨이 및 입출력 흐름 검증
 ```powershell
-Set-Location "backend/main_backend"
-C:\Users\AMY\anaconda3\envs\venv\python.exe -c "from fastapi.testclient import TestClient; import main; c = TestClient(main.app); assert c.get('/me').status_code == 401; assert c.post('/chat', json={'question': '한국 수도는 어디야?'}).status_code == 401; assert c.post('/login', json={'email': 'bad@example.com', 'password': 'wrong'}).status_code == 401; print('BACKEND_HARNESS_OK')"
+# 프로젝트 루트에서 실행합니다.
+C:\Users\AMY\anaconda3\envs\venv\python.exe -c "from fastapi.testclient import TestClient; from backend.spokes.Admin.main_backend import main; c = TestClient(main.app); assert c.get('/me').status_code == 401; assert c.post('/login', json={'email': 'bad@example.com', 'password': 'wrong'}).status_code == 401; print('BACKEND_HARNESS_OK')"
 ```
-- **통과 기준**: 미인증 `/me`, 미인증 `/chat`, 잘못된 Supabase 로그인 시도가 모두 `401`로 차단되고 `BACKEND_HARNESS_OK`가 출력됨.
+- **통과 기준**: 미인증 `/me`, 잘못된 Supabase 로그인 시도가 모두 `401`로 차단되고 `BACKEND_HARNESS_OK`가 출력됨.
 - 새로운 Supabase 입출력 엔드포인트를 추가한 경우, **1) 미인증 차단(`401`)**, **2) 잘못된 입력/거부 처리(`400`/`401`)**, **3) 정상 백엔드 경유 입출력(`200`)** 케이스를 검증 스크립트에 추가해 확인합니다.
 
 ### Step 6. 기존 기능 및 API 연동 회귀 검사

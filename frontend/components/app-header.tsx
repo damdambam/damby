@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CircleUserRound, House } from "lucide-react";
+import { CircleUserRound, House } from "@/components/pixel-icons";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -23,7 +23,7 @@ const NAV_ITEMS = [
   { label: "CCTV", href: "/cctv" },
 ] as const;
 
-const NAV_ITEM_CLASS = "rounded-full border border-transparent px-3 py-1.5 sm:px-4";
+const NAV_ITEM_CLASS = "border-2 px-3 py-1.5 sm:px-4";
 
 // 홈 버튼 + 화면 메뉴 + 로그인/사용자 메뉴로 구성된 공통 상단 바
 export function AppHeader() {
@@ -32,7 +32,7 @@ export function AppHeader() {
 
   return (
     <header className="relative z-10 mx-auto w-full max-w-7xl px-6 md:px-10">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-foreground/25 py-4 md:grid md:grid-cols-[1fr_auto_1fr]">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pixel-divider py-4 md:grid md:grid-cols-[1fr_auto_1fr]">
         <Link
           href="/"
           aria-label="Ask Damby 홈으로 이동"
@@ -55,8 +55,7 @@ export function AppHeader() {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   NAV_ITEM_CLASS,
-                  "transition-colors hover:bg-white/40",
-                  active && "glass-button [--tint:var(--color-lavender)]",
+                  active ? "pixel-btn tint-lavender" : "border-transparent transition-colors hover:bg-secondary",
                 )}
               >
                 {label}

@@ -118,7 +118,7 @@ export function LoginForm({
                   {pending ? "인증 중..." : "로그인"}
                 </Button>
               </Field>
-              <FieldSeparator className="*:data-[slot=field-separator-content]:rounded-full *:data-[slot=field-separator-content]:bg-[#e6e6ee]">
+              <FieldSeparator className="*:data-[slot=field-separator-content]:bg-chip">
                 Or continue with
               </FieldSeparator>
               <Field className="grid grid-cols-3 gap-4">
@@ -173,7 +173,7 @@ export function LoginForm({
           </form>
           <div className="relative hidden md:block">
             <Image
-              src="/images/glass-rings.jpg"
+              src="/images/glass-rings.png"
               alt=""
               fill
               sizes="(min-width: 768px) 420px, 1px"

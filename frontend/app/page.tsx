@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Form from "next/form";
-import { ArrowUpRight, Search, Ship } from "lucide-react";
+import { ArrowUpRight, Search, Ship } from "@/components/pixel-icons";
 import { AppHeader } from "@/components/app-header";
 import { GlassFolder } from "@/components/glass-folder";
 import { CrystalBallIcon } from "@/components/icons";
@@ -34,9 +34,9 @@ export default function LandingPage() {
     <div className="flex min-h-svh flex-col">
       {/* Hero: 정물 이미지를 화면 전체에 깔고 좌우에 문구를 배치 */}
       <section className="relative isolate flex min-h-svh flex-col overflow-hidden">
-        <div className="absolute inset-x-0 bottom-0 top-64 -z-10 mask-t-from-75% mask-b-from-90% md:top-0 md:mask-t-from-100%">
+        <div className="absolute inset-x-0 bottom-0 top-64 -z-10 md:top-0">
           <Image
-            src="/images/glass-arch.jpg"
+            src="/images/glass-arch.png"
             alt=""
             fill
             preload
@@ -59,19 +59,19 @@ export default function LandingPage() {
 
           <Form
             action="/login"
-            className="glass mx-auto mt-auto flex w-full max-w-lg items-center rounded-full p-1.5 pl-5"
+            className="pixel-box mx-auto mt-auto flex w-full max-w-lg items-center p-1.5 pl-5"
           >
             <Input
               type="text"
               aria-label="질문 또는 검색어"
               placeholder="Ask me anything or search..."
-              className="h-10 border-0 bg-none px-0 shadow-none focus-visible:ring-0"
+              className="h-10 border-0! bg-transparent! px-0"
             />
             <Button
               type="submit"
               size="icon-lg"
               aria-label="Search or ask"
-              className="ml-2 [--tint:var(--color-peach)]"
+              className="ml-2 tint-peach"
             >
               <Search aria-hidden="true" />
             </Button>
@@ -91,12 +91,12 @@ export default function LandingPage() {
           }
         >
           <Image
-            src="/images/glass-ship.jpg"
+            src="/images/glass-ship.png"
             alt=""
             width={1400}
             height={1400}
             sizes="(min-width: 768px) 45vw, 90vw"
-            className="aspect-[16/10] w-full rounded-2xl object-cover"
+            className="aspect-[16/10] w-full object-cover"
           />
           <div className="mt-5 flex flex-1 items-end justify-between gap-6">
             <p className="max-w-sm text-sm leading-relaxed">
@@ -119,12 +119,12 @@ export default function LandingPage() {
           }
         >
           <Image
-            src="/images/glass-orb.jpg"
+            src="/images/glass-orb.png"
             alt=""
             width={1600}
             height={1000}
             sizes="(min-width: 768px) 45vw, 90vw"
-            className="aspect-[16/10] w-full rounded-2xl object-cover"
+            className="aspect-[16/10] w-full object-cover"
           />
           <div className="mt-5 flex flex-1 items-end justify-between gap-6">
             <p className="max-w-sm text-sm leading-relaxed">
@@ -153,7 +153,7 @@ export default function LandingPage() {
               <div key={feature.title} className="flex flex-col items-start gap-2">
                 <h2 className="font-semibold">{feature.title}</h2>
                 {feature.quiz && (
-                  <Button type="button" size="sm" className="[--tint:var(--color-mint)]">
+                  <Button type="button" size="sm" className="tint-mint">
                     정답 확인
                   </Button>
                 )}

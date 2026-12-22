@@ -1,0 +1,19 @@
+# 메인 백엔드를 Vercel에서 프로젝트 루트 기준으로 배포하기 위한 설정입니다.
+[project]
+name = "askdamby-main-backend"
+version = "1.0.0"
+requires-python = ">=3.12"
+# backend/spokes/Admin/main_backend/requirements.txt와 같은 목록으로 유지합니다.
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "httpx",
+    "python-dotenv",
+    "supabase",
+    "python-multipart",
+    "pandas",
+    "openpyxl",
+]
+
+[tool.vercel]
+entrypoint = "backend.spokes.Admin.main_backend.main:app"

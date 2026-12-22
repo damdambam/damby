@@ -1,22 +1,20 @@
+// 수정구슬 아이콘: 24칸 격자에 2px 단위 블록으로 그린 픽셀 아이콘입니다.
+const CRYSTAL_BALL =
+  "M8 2h8v2H8zM6 4h2v2H6zm10 0h2v2h-2zM4 6h2v6H4zm14 0h2v6h-2zM6 12h2v2H6zm10 0h2v2h-2zM8 14h8v2H8z" + // 구슬
+  "M10 6h2v2h-2zM8 8h2v2H8z" + // 반짝임
+  "M8 16h2v2H8zm6 0h2v2h-2zM6 18h12v2H6zM4 20h16v2H4z"; // 받침
+
 export function CrystalBallIcon({ className = "size-4" }: { className?: string }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      fill="currentColor"
+      shapeRendering="crispEdges"
       className={className}
       aria-hidden="true"
     >
-      <circle cx="12" cy="10" r="7" />
-      <path d="M9 8.5c.8-1 2-1.5 3.5-1.5" />
-      <path d="M7.5 17h9" />
-      <path d="M6 20h12" />
-      <path d="M8 17l-1 3" />
-      <path d="M16 17l1 3" />
+      <path d={CRYSTAL_BALL} />
     </svg>
   );
 }
