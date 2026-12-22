@@ -11,7 +11,7 @@ export default function PersonaManagementPage() {
   const readyCount = PERSONA_MENUS.filter(({ ready }) => ready).length;
 
   return (
-    <AuthGate adminOnly>
+    <AuthGate adminOnly allowAgent>
       <div className="flex min-h-svh flex-col">
         <AppHeader />
         <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-6 pb-16 pt-6 md:px-10">

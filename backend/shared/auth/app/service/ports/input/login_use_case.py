@@ -20,3 +20,6 @@ class LoginUseCase(ABC):
 
     @abstractmethod
     def logout(self, access_token: str | None) -> None: ...
+
+    @abstractmethod
+    def change_password(self, access_token: str | None, password: str) -> SessionUserDto: ...

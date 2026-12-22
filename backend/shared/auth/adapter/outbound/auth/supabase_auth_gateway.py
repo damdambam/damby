@@ -5,13 +5,19 @@ from urllib.parse import urlencode
 
 import httpx
 
-from backend.shared.auth.app.service.exceptions.auth_exception import AuthConnectionError, AuthUnauthorizedError
+from backend.shared.auth.app.service.exceptions.auth_exception import (
+    AuthConnectionError,
+    AuthInputError,
+    AuthUnauthorizedError,
+)
 from backend.shared.auth.app.service.ports.output.auth_gateway import AuthGateway
 from backend.shared.auth.domain.entities.auth_session_model import AuthSessionModel
 from backend.shared.auth.domain.entities.auth_user_model import AuthUserModel
 
 SUPABASE_URL = os.getenv("SUPABASE_URL", "")
 SUPABASE_PUBLISHABLE_KEY = os.getenv("SUPABASE_PUBLISHABLE_KEY", "")
+# 비밀번호 변경 필요 표시(app_metadata)를 지울 때만 쓰는 관리자 키입니다. 백엔드에만 둡니다.
+SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
 # Google 로그인 후 돌아올 주소입니다. 배포 환경에서는 환경변수로 설정합니다.
 BACKEND_URL = os.getenv("BACKEND_URL", "http://127.0.0.1:8080").rstrip("/")
 
@@ -22,6 +28,11 @@ AUTH_ERROR_MESSAGES = {
     "email_not_confirmed": "이메일 인증이 완료되지 않았습니다.",
     "user_banned": "접근이 제한된 계정입니다.",
     "over_request_rate_limit": "로그인 시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.",
+}
+PASSWORD_ERROR_MESSAGES = {
+    "same_password": "지금 비밀번호와 다른 비밀번호를 입력해 주세요.",
+    "weak_password": "Supabase 비밀번호 정책을 만족하지 않습니다. 더 복잡한 비밀번호를 입력해 주세요.",
+    "reauthentication_needed": "보안을 위해 다시 로그인한 뒤 비밀번호를 바꿔 주세요.",
 }
 
 
@@ -113,6 +124,49 @@ class SupabaseAuthGateway(AuthGateway):
         except httpx.HTTPError:
             pass
 
+    def can_manage_users(self) -> bool:
+        return bool(SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY)
+
+    def update_password(self, access_token: str, password: str) -> None:
+        # 로그인한 사용자 자신의 세션으로 비밀번호를 바꿉니다. 이후 이전 비밀번호로는 로그인할 수 없습니다.
+        try:
+            res = httpx.put(
+                f"{SUPABASE_URL}/auth/v1/user",
+                headers=self._headers(access_token),
+                json={"password": password},
+                timeout=10.0,
+            )
+        except httpx.HTTPError as exc:
+            raise AuthConnectionError(CONNECTION_ERROR_MESSAGE) from exc
+        if res.status_code == 200:
+            return
+        err = res.json() if res.headers.get("content-type", "").startswith("application/json") else {}
+        error_code = err.get("error_code", "")
+        detail = PASSWORD_ERROR_MESSAGES.get(error_code, err.get("msg") or "비밀번호를 바꾸지 못했습니다.")
+        raise AuthInputError(detail)
+
+    def clear_password_change(self, user_id: str, role: str | None) -> None:
+        # app_metadata는 사용자가 직접 바꿀 수 없어 관리자 키로 변경 필요 표시를 지웁니다.
+        try:
+            res = httpx.put(
+                f"{SUPABASE_URL}/auth/v1/admin/users/{user_id}",
+                headers=self._admin_headers(),
+                json={"app_metadata": {"role": role, "must_change_password": False}},
+                timeout=10.0,
+            )
+        except httpx.HTTPError as exc:
+            raise AuthConnectionError(CONNECTION_ERROR_MESSAGE) from exc
+        if res.status_code != 200:
+            raise AuthConnectionError("비밀번호는 바뀌었지만 계정 상태를 저장하지 못했습니다.")
+
+    @staticmethod
+    def _admin_headers() -> dict[str, str]:
+        # 새 secret 키(sb_secret_)는 apikey 헤더로만 보내고, 기존 service_role JWT는 Authorization에도 보냅니다.
+        headers = {"apikey": SUPABASE_SERVICE_ROLE_KEY}
+        if not SUPABASE_SERVICE_ROLE_KEY.startswith("sb_"):
+            headers["Authorization"] = f"Bearer {SUPABASE_SERVICE_ROLE_KEY}"
+        return headers
+
     def _to_session(self, payload: dict) -> AuthSessionModel | None:
         access_token = payload.get("access_token")
         user = payload.get("user")
@@ -126,4 +180,10 @@ class SupabaseAuthGateway(AuthGateway):
 
     @staticmethod
     def _to_user(user: dict) -> AuthUserModel:
-        return AuthUserModel(email=user.get("email") or "")
+        app_metadata = user.get("app_metadata") or {}
+        return AuthUserModel(
+            email=user.get("email") or "",
+            role=app_metadata.get("role"),
+            id=user.get("id") or "",
+            must_change_password=app_metadata.get("must_change_password") is True,
+        )

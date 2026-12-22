@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Toaster } from "@/components/ui/toast";
 import { useAuthStore } from "@/store/auth-store";
 import { EmailDialog } from "./email-dialog";
+import { UserDialog } from "./user-dialog";
 
 const ADMIN_TABS = [
   { id: "first", label: "First Tab", tint: "tint-sky" },
@@ -20,7 +21,7 @@ const ADMIN_TABS = [
 
 export default function AdminPage() {
   return (
-    <AuthGate adminOnly>
+    <AuthGate adminOnly allowAgent>
       <AdminContent />
     </AuthGate>
   );
@@ -28,6 +29,9 @@ export default function AdminPage() {
 
 function AdminContent() {
   const userEmail = useAuthStore((state) => state.userEmail);
+  const isAdmin = useAuthStore((state) => state.isAdmin);
+  // Agent Office 사용자는 Agent Office 탭만 볼 수 있습니다.
+  const tabs = isAdmin ? ADMIN_TABS : ADMIN_TABS.filter((tab) => tab.id === "second");
 
   return (
     <div className="flex min-h-svh flex-col">
@@ -36,75 +40,80 @@ function AdminContent() {
 
       <main className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-6 pb-16 pt-8 md:px-10">
         {/* Left Vertical Circular Sidebar (PPT Slide 3) */}
-        <aside
-          aria-label="관리자 빠른 이동"
-          className="hidden pixel-box flex-col items-center gap-4 self-start px-3 py-5 sm:flex"
-        >
-          <Link
-            href="/admin"
-            title="Admin Overview"
-            className="pixel-btn flex size-10 items-center justify-center tint-peach"
+        {isAdmin && (
+          <aside
+            aria-label="관리자 빠른 이동"
+            className="hidden pixel-box flex-col items-center gap-4 self-start px-3 py-5 sm:flex"
           >
-            <LayoutDashboard className="size-4" />
-          </Link>
-          <Link
-            href="/titanic"
-            title="Titanic"
-            className="pixel-btn flex size-10 items-center justify-center tint-lavender"
-          >
-            <Ship className="size-4" />
-          </Link>
-          <Link
-            href="/persona"
-            title="Saju"
-            className="pixel-btn flex size-10 items-center justify-center tint-blush"
-          >
-            <CrystalBallIcon className="size-4" />
-          </Link>
-          <Link
-            href="/chat"
-            title="Personal Assistant Chat"
-            className="pixel-btn flex size-10 items-center justify-center tint-sky"
-          >
-            <MessageSquare className="size-4" />
-          </Link>
-          <Link
-            href="/feature"
-            title="Featuring"
-            className="pixel-btn flex size-10 items-center justify-center tint-mint"
-          >
-            <FileSpreadsheet className="size-4" />
-          </Link>
-          <EmailDialog />
-          <span
-            title="Settings"
-            className="pixel-btn flex size-10 items-center justify-center"
-          >
-            <Settings className="size-4" />
-          </span>
-        </aside>
+            <Link
+              href="/admin"
+              title="Admin Overview"
+              className="pixel-btn flex size-10 items-center justify-center tint-peach"
+            >
+              <LayoutDashboard className="size-4" />
+            </Link>
+            <Link
+              href="/titanic"
+              title="Titanic"
+              className="pixel-btn flex size-10 items-center justify-center tint-lavender"
+            >
+              <Ship className="size-4" />
+            </Link>
+            <Link
+              href="/persona"
+              title="Saju"
+              className="pixel-btn flex size-10 items-center justify-center tint-blush"
+            >
+              <CrystalBallIcon className="size-4" />
+            </Link>
+            <Link
+              href="/chat"
+              title="Personal Assistant Chat"
+              className="pixel-btn flex size-10 items-center justify-center tint-sky"
+            >
+              <MessageSquare className="size-4" />
+            </Link>
+            <Link
+              href="/feature"
+              title="Featuring"
+              className="pixel-btn flex size-10 items-center justify-center tint-mint"
+            >
+              <FileSpreadsheet className="size-4" />
+            </Link>
+            <EmailDialog />
+            <UserDialog />
+            <span
+              title="Settings"
+              className="pixel-btn flex size-10 items-center justify-center"
+            >
+              <Settings className="size-4" />
+            </span>
+          </aside>
+        )}
 
         {/* Right File Folder Area */}
         <section className="flex flex-1 flex-col">
           <div className="mb-6 flex items-center justify-between">
-            <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">Admin</h1>
-            <div className="flex items-center gap-3">
-              <span className="text-xs font-medium text-muted-foreground">ARCHIVE WORKSPACE</span>
-              <Button
-                variant="outline"
-                size="icon-lg"
-                aria-label="채팅 화면으로 이동"
-                nativeButton={false}
-                render={<Link href="/chat" />}
-              >
-                <Search className="size-5" />
-              </Button>
-            </div>
+            <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">{isAdmin ? "Admin" : "Agent Office"}</h1>
+            {isAdmin && (
+              <div className="flex items-center gap-3">
+                <span className="text-xs font-medium text-muted-foreground">ARCHIVE WORKSPACE</span>
+                <Button
+                  variant="outline"
+                  size="icon-lg"
+                  aria-label="채팅 화면으로 이동"
+                  nativeButton={false}
+                  render={<Link href="/chat" />}
+                >
+                  <Search className="size-5" />
+                </Button>
+              </div>
+            )}
           </div>
 
-          <Tabs defaultValue="first" className="flex flex-1 flex-col gap-4">
+          <Tabs defaultValue={tabs[0].id} className="flex flex-1 flex-col gap-4">
             <TabsList className="flex-wrap justify-start gap-2 bg-transparent p-0 group-data-horizontal/tabs:h-auto">
-              {ADMIN_TABS.map((tab) => (
+              {tabs.map((tab) => (
                 <TabsTrigger
                   key={tab.id}
                   value={tab.id}
@@ -115,7 +124,7 @@ function AdminContent() {
               ))}
             </TabsList>
 
-            {ADMIN_TABS.map((tab) => (
+            {tabs.map((tab) => (
               <TabsContent
                 key={tab.id}
                 value={tab.id}

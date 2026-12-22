@@ -3,11 +3,13 @@ import { api } from "@/lib/api";
 
 type AuthStatus = "checking" | "authenticated" | "guest";
 
-export type SessionUser = { email: string; is_admin: boolean };
+export type SessionUser = { email: string; is_admin: boolean; is_agent: boolean; must_change_password: boolean };
 
 type AuthState = {
   userEmail: string | null;
   isAdmin: boolean;
+  isAgent: boolean;
+  mustChangePassword: boolean;
   status: AuthStatus;
   checkSession: () => Promise<void>;
   setUser: (user: SessionUser) => void;
@@ -15,25 +17,38 @@ type AuthState = {
   logout: () => Promise<void>;
 };
 
+const GUEST = { userEmail: null, isAdmin: false, isAgent: false, mustChangePassword: false, status: "guest" } as const;
+
+function toState(user: SessionUser) {
+  return {
+    userEmail: user.email,
+    isAdmin: user.is_admin,
+    isAgent: user.is_agent,
+    mustChangePassword: user.must_change_password,
+    status: "authenticated",
+  } as const;
+}
+
 export const useAuthStore = create<AuthState>()((set) => ({
   userEmail: null,
   isAdmin: false,
+  isAgent: false,
+  mustChangePassword: false,
   status: "checking",
   checkSession: async () => {
     try {
-      const user = await api<SessionUser>("/me");
-      set({ userEmail: user.email, isAdmin: user.is_admin, status: "authenticated" });
+      set(toState(await api<SessionUser>("/me")));
     } catch {
-      set({ userEmail: null, isAdmin: false, status: "guest" });
+      set(GUEST);
     }
   },
-  setUser: (user) => set({ userEmail: user.email, isAdmin: user.is_admin, status: "authenticated" }),
-  clearUser: () => set({ userEmail: null, isAdmin: false, status: "guest" }),
+  setUser: (user) => set(toState(user)),
+  clearUser: () => set(GUEST),
   logout: async () => {
     try {
       await api("/logout", {});
     } finally {
-      set({ userEmail: null, isAdmin: false, status: "guest" });
+      set(GUEST);
     }
   },
 }));

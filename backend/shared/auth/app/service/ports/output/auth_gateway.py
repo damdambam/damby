@@ -26,3 +26,14 @@ class AuthGateway(ABC):
 
     @abstractmethod
     def sign_out(self, access_token: str) -> None: ...
+
+    @abstractmethod
+    def can_manage_users(self) -> bool:
+        """사용자 상태(app_metadata)를 바꿀 관리자 키가 있는지 확인합니다."""
+
+    @abstractmethod
+    def update_password(self, access_token: str, password: str) -> None: ...
+
+    @abstractmethod
+    def clear_password_change(self, user_id: str, role: str | None) -> None:
+        """초기 비밀번호 변경 필요 표시를 지웁니다."""

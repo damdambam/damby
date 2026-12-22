@@ -11,6 +11,8 @@ class LoginDto:
 class SessionUserDto:
     email: str
     is_admin: bool
+    is_agent: bool
+    must_change_password: bool
 
 
 @dataclass

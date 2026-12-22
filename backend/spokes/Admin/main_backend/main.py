@@ -15,11 +15,13 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend.shared.auth.adapter.inbound.api.v1.router.login_router import router as login_router
 from backend.spokes.Admin.admin_backend.adapter.inbound.api.v1.router.email_router import router as email_router
+from backend.spokes.Admin.admin_backend.adapter.inbound.api.v1.router.user_router import router as user_router
 from backend.spokes.Launcher.feature.adapter.inbound.api.v1.router.feature_router import router as feature_router
 
 app = FastAPI()
 app.include_router(login_router)
 app.include_router(email_router)
+app.include_router(user_router)
 app.include_router(feature_router)
 
 FRONTEND_ORIGINS = ["http://127.0.0.1:5173", "http://localhost:5173", "https://askdamby.com", "https://www.askdamby.com"]

@@ -5,6 +5,7 @@ from backend.shared.auth.app.service.dtos.login_dto import LoginDto, SessionDto,
 from backend.shared.auth.app.service.exceptions.auth_exception import AuthConfigError, AuthInputError, AuthUnauthorizedError
 from backend.shared.auth.app.service.ports.input.login_use_case import LoginUseCase
 from backend.shared.auth.app.service.ports.output.auth_gateway import AuthGateway
+from backend.shared.auth.domain.constants.role_constants import AGENT_ROLE
 from backend.shared.auth.domain.entities.auth_session_model import AuthSessionModel
 from backend.shared.auth.domain.entities.auth_user_model import AuthUserModel
 
@@ -57,6 +58,24 @@ class LoginInteractor(LoginUseCase):
         if access_token and self.gateway.is_configured():
             self.gateway.sign_out(access_token)
 
+    def change_password(self, access_token: str | None, password: str) -> SessionUserDto:
+        """비밀번호를 바꾸고, 초기 비밀번호 변경 필요 표시를 지웁니다."""
+        self._require_config()
+        if not access_token:
+            raise AuthUnauthorizedError("로그인이 필요합니다.")
+        user = self.gateway.fetch_user(access_token)
+        if user is None:
+            raise AuthUnauthorizedError("로그인 세션이 유효하지 않습니다.")
+        # 비밀번호만 바뀌고 표시가 남는 일이 없도록 관리자 키를 먼저 확인합니다.
+        if user.must_change_password and not self.gateway.can_manage_users():
+            raise AuthConfigError("Supabase 관리자 키 설정이 누락되었습니다.")
+
+        self.gateway.update_password(access_token, password)
+        if user.must_change_password:
+            self.gateway.clear_password_change(user.id, user.role)
+            user.must_change_password = False
+        return self._to_session_user(user)
+
     def _to_session(self, session: AuthSessionModel) -> SessionDto:
         return SessionDto(
             access_token=session.access_token,
@@ -66,4 +85,9 @@ class LoginInteractor(LoginUseCase):
 
     @staticmethod
     def _to_session_user(user: AuthUserModel) -> SessionUserDto:
-        return SessionUserDto(email=user.email, is_admin=bool(ADMIN_EMAIL) and user.email.lower() == ADMIN_EMAIL)
+        return SessionUserDto(
+            email=user.email,
+            is_admin=bool(ADMIN_EMAIL) and user.email.lower() == ADMIN_EMAIL,
+            is_agent=user.role == AGENT_ROLE,
+            must_change_password=user.must_change_password,
+        )

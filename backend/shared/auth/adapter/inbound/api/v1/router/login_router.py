@@ -10,7 +10,7 @@ from backend.shared.auth.adapter.inbound.api.v1.dependency.session_dependency im
     to_http_exception,
     verify_user,
 )
-from backend.shared.auth.adapter.inbound.api.v1.schema.login_schema import LoginRequest, SessionUser
+from backend.shared.auth.adapter.inbound.api.v1.schema.login_schema import LoginRequest, PasswordRequest, SessionUser
 from backend.shared.auth.app.service.dtos.login_dto import LoginDto, SessionUserDto
 from backend.shared.auth.app.service.exceptions.auth_exception import AuthError
 
@@ -72,7 +72,10 @@ def google_callback(request: Request, code: str = ""):
     except AuthError as exc:
         raise to_http_exception(exc) from exc
     if session:
-        landing_path = "/admin" if session.user.is_admin else "/chat"
+        if session.user.must_change_password:
+            landing_path = "/account/password"
+        else:
+            landing_path = "/admin" if session.user.is_admin or session.user.is_agent else "/chat"
         response = RedirectResponse(f"{FRONTEND_URL}{landing_path}", status_code=302)
         _set_session_cookie(response, session.access_token, session.expires_in)
     else:
@@ -86,6 +89,14 @@ def google_callback(request: Request, code: str = ""):
 @router.get("/me", response_model=SessionUser)
 def me(user: SessionUserDto = Depends(verify_user)):
     return user
+
+
+@router.post("/me/password", response_model=SessionUser)
+def change_password(data: PasswordRequest, request: Request):
+    try:
+        return login_use_case.change_password(request.cookies.get(COOKIE_NAME), data.password)
+    except AuthError as exc:
+        raise to_http_exception(exc) from exc
 
 
 @router.post("/logout")
