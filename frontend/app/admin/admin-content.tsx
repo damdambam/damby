@@ -13,6 +13,7 @@ import type { OfficeAssets } from "@/src/features/agent-office/lib/office-assets
 import { TeamOffice } from "@/src/features/persona-office/components/TeamOffice";
 import { CrystalBallIcon } from "@/src/shared/ui/pixel/icons/CrystalBallIcon";
 import { useAuthStore } from "@/store/auth-store";
+import { AddressList } from "./address-list";
 import { EmailDialog } from "./email-dialog";
 import { UserDialog } from "./user-dialog";
 
@@ -20,7 +21,7 @@ const ADMIN_TABS = [
   { id: "first", label: "First Tab" },
   { id: "agent-office", label: "Agent Office" },
   { id: "persona", label: "Persona Management" },
-  { id: "fourth", label: "Fourth Tab" },
+  { id: "address-list", label: "Address List" },
 ] as const;
 
 type AdminContentProps = { agentAssets: OfficeAssets; personaAssets: OfficeAssets };
@@ -132,6 +133,8 @@ export function AdminContent({ agentAssets, personaAssets }: AdminContentProps) 
                   <OfficeMap title="에이전트 사무실" entities={AGENTS} zones={ZONES} assets={agentAssets} />
                 ) : tab.id === "persona" ? (
                   <TeamOffice assets={personaAssets} />
+                ) : tab.id === "address-list" ? (
+                  <AddressList />
                 ) : (
                   <div>
                     <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">

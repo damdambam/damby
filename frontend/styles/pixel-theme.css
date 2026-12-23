@@ -264,3 +264,17 @@
     background-image: conic-gradient(var(--pixel-ink) 0 25%, transparent 0);
     background-size: 4px 4px;
 }
+
+/* 켜짐/꺼짐만 보여 주는 16px 픽셀 체크박스 */
+@utility pixel-check {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+
+  &:checked {
+    background: var(--grass-600);
+    box-shadow: inset 0 0 0 2px var(--paper);
+  }
+}

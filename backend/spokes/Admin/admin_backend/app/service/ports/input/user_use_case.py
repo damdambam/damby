@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 
-from backend.spokes.Admin.admin_backend.app.service.dtos.user_dto import TeamMemberDto, UserDto, UserResultDto
+from backend.spokes.Admin.admin_backend.app.service.dtos.user_dto import AddressDto, TeamMemberDto, UserDto, UserResultDto
 
 
 class UserUseCase(ABC):
@@ -11,3 +11,6 @@ class UserUseCase(ABC):
 
     @abstractmethod
     def list_team_members(self) -> list[TeamMemberDto]: ...
+
+    @abstractmethod
+    def list_addresses(self) -> list[AddressDto]: ...

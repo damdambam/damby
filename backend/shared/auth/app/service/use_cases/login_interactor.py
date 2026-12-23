@@ -113,7 +113,7 @@ class LoginInteractor(LoginUseCase):
         user.nickname = profile["nickname"] or user.nickname
         user.team_role = profile["team_role"] or user.team_role
         if first_entry:
-            self._record_login(user)
+            self._record_login(user, first_entry=True)
         return self._to_session_user(user)
 
     def update_profile(self, access_token: str | None, data: ProfileDto) -> SessionUserDto:
@@ -131,7 +131,7 @@ class LoginInteractor(LoginUseCase):
             self.repository.save_profile(updated.email, self._display_name(updated), updated.team_role)
         return self._to_session_user(updated)
 
-    def _record_login(self, user: AuthUserModel) -> None:
+    def _record_login(self, user: AuthUserModel, first_entry: bool = False) -> None:
         """팀원의 로그인을 DB에 남깁니다. 실패해도 로그인은 막지 않습니다."""
         if not is_joined_member(user):
             return
@@ -140,6 +140,8 @@ class LoginInteractor(LoginUseCase):
             return
         try:
             self.repository.record_login(user.email, self._display_name(user), user.team_role)
+            if first_entry:
+                self.repository.save_profile(user.email, self._display_name(user), user.team_role)
         except AuthError as exc:
             print(f"[USER_DB] {exc}", flush=True)
 

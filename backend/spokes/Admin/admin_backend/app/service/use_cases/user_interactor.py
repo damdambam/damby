@@ -1,14 +1,16 @@
 import html
 import os
 
-from backend.shared.auth.app.service.team_policy import is_joined_member, is_online
+from backend.shared.auth.app.service.team_policy import is_joined_member, is_online, is_team_account
 from backend.shared.auth.domain.constants.role_constants import AGENT_ROLE
-from backend.spokes.Admin.admin_backend.app.service.dtos.user_dto import TeamMemberDto, UserDto, UserResultDto
+from backend.spokes.Admin.admin_backend.app.service.dtos.user_dto import AddressDto, TeamMemberDto, UserDto, UserResultDto
 from backend.spokes.Admin.admin_backend.app.service.exceptions.email_exception import EmailError
 from backend.spokes.Admin.admin_backend.app.service.exceptions.user_exception import UserConfigError, UserMailError
 from backend.spokes.Admin.admin_backend.app.service.ports.input.user_use_case import UserUseCase
+from backend.spokes.Admin.admin_backend.app.service.ports.output.address_repository import AddressRepository
 from backend.spokes.Admin.admin_backend.app.service.ports.output.email_sender import EmailSender
 from backend.spokes.Admin.admin_backend.app.service.ports.output.user_account_gateway import UserAccountGateway
+from backend.spokes.Admin.admin_backend.domain.entities.address_model import AddressModel
 from backend.spokes.Admin.admin_backend.domain.entities.email_model import EmailMessageModel
 
 # 안내 메일의 로그인 주소입니다. 배포 환경에서는 환경변수로 설정합니다.
@@ -16,9 +18,10 @@ FRONTEND_URL = os.getenv("FRONTEND_URL", "http://127.0.0.1:5173").rstrip("/")
 
 
 class UserInteractor(UserUseCase):
-    def __init__(self, gateway: UserAccountGateway, sender: EmailSender):
+    def __init__(self, gateway: UserAccountGateway, sender: EmailSender, addresses: AddressRepository):
         self.gateway = gateway
         self.sender = sender
+        self.addresses = addresses
 
     def create(self, data: UserDto) -> UserResultDto:
         # 메일을 못 보내는 계정이 생기지 않도록 두 설정을 먼저 확인합니다.
@@ -51,6 +54,27 @@ class UserInteractor(UserUseCase):
             for seat_number, user in enumerate(members)
             if is_online(user)
         ]
+
+    def list_addresses(self) -> list[AddressDto]:
+        if not self.gateway.is_configured():
+            raise UserConfigError("Supabase 관리자 키 설정이 누락되었습니다.")
+        registered = {user.email.lower() for user in self.gateway.list_users() if is_team_account(user)}
+        return [
+            AddressDto(
+                email=address.email,
+                name=address.name,
+                team=address.team,
+                role=address.role,
+                is_registered=address.email.lower() in registered,
+            )
+            for address in sorted(self.addresses.list_addresses(), key=self._address_order)
+        ]
+
+    @staticmethod
+    def _address_order(address: AddressModel) -> tuple[bool, bool, str, int]:
+        # 1팀부터 순서대로, 0팀은 그 뒤, 팀이 없는 사람은 맨 뒤에 둡니다.
+        team = address.team or ""
+        return (not team, team.startswith("0"), team, address.id)
 
     @staticmethod
     def _account_message(email: str, password: str) -> EmailMessageModel:

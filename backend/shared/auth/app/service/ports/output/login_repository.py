@@ -13,4 +13,4 @@ class LoginRepository(ABC):
 
     @abstractmethod
     def save_profile(self, email: str, name: str, team_role: str | None) -> None:
-        """이름과 역할을 저장합니다. 처음 보는 팀원이면 새로 만듭니다."""
+        """직접 적은 역할을 저장합니다. 처음 보는 팀원이면 이름까지 넣어 새로 만듭니다."""

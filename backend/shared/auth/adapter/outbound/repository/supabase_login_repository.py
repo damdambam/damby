@@ -25,9 +25,10 @@ class SupabaseLoginRepository(LoginRepository):
             self._insert({"email": email, "name": name, "role": team_role, **login})
 
     def save_profile(self, email: str, name: str, team_role: str | None) -> None:
-        profile = {"name": name, "role": team_role}
-        if not self._update(email, profile):
-            self._insert({"email": email, **profile})
+        # 이미 있는 행의 이름은 관리자가 정한 실명이므로 바꾸지 않고, 역할은 적었을 때만 바꿉니다.
+        changes = {"email": email, **({"role": team_role} if team_role else {})}
+        if not self._update(email, changes):
+            self._insert({"email": email, "name": name, "role": team_role})
 
     def _update(self, email: str, values: dict[str, str | None]) -> bool:
         """해당 이메일의 행이 없으면 False를 반환합니다."""
