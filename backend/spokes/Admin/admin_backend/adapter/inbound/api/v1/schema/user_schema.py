@@ -9,3 +9,9 @@ class UserRequest(BaseModel):
 
 class UserResponse(BaseModel):
     email: str
+
+
+class TeamMemberResponse(BaseModel):
+    id: str
+    name: str
+    team_role: str | None

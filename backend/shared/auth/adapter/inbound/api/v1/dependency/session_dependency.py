@@ -1,6 +1,7 @@
 from fastapi import Depends, HTTPException, Request
 
 from backend.shared.auth.adapter.outbound.auth.supabase_auth_gateway import SupabaseAuthGateway
+from backend.shared.auth.adapter.outbound.repository.supabase_login_repository import SupabaseLoginRepository
 from backend.shared.auth.app.service.dtos.login_dto import SessionUserDto
 from backend.shared.auth.app.service.exceptions.auth_exception import (
     AuthConfigError,
@@ -20,7 +21,7 @@ AUTH_ERROR_STATUS = {
     AuthConnectionError: 502,
 }
 
-login_use_case: LoginUseCase = LoginInteractor(SupabaseAuthGateway())
+login_use_case: LoginUseCase = LoginInteractor(SupabaseAuthGateway(), SupabaseLoginRepository())
 
 
 def to_http_exception(exc: AuthError) -> HTTPException:
@@ -38,4 +39,10 @@ def verify_user(request: Request) -> SessionUserDto:
 def verify_admin_user(user: SessionUserDto = Depends(verify_user)) -> SessionUserDto:
     if not user.is_admin:
         raise HTTPException(status_code=403, detail="관리자만 사용할 수 있습니다.")
+    return user
+
+
+def verify_team_user(user: SessionUserDto = Depends(verify_user)) -> SessionUserDto:
+    if not (user.is_admin or user.is_agent):
+        raise HTTPException(status_code=403, detail="팀원만 사용할 수 있습니다.")
     return user

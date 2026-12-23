@@ -11,6 +11,11 @@ from backend.shared.auth.app.service.exceptions.auth_exception import (
     AuthUnauthorizedError,
 )
 from backend.shared.auth.app.service.ports.output.auth_gateway import AuthGateway
+from backend.shared.auth.domain.constants.profile_constants import (
+    NICKNAME_MAX_LENGTH,
+    TEAM_ROLE_MAX_LENGTH,
+    clean_profile_text,
+)
 from backend.shared.auth.domain.entities.auth_session_model import AuthSessionModel
 from backend.shared.auth.domain.entities.auth_user_model import AuthUserModel
 
@@ -127,13 +132,13 @@ class SupabaseAuthGateway(AuthGateway):
     def can_manage_users(self) -> bool:
         return bool(SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY)
 
-    def update_password(self, access_token: str, password: str) -> None:
+    def update_password(self, access_token: str, password: str, profile: dict[str, str]) -> None:
         # 로그인한 사용자 자신의 세션으로 비밀번호를 바꿉니다. 이후 이전 비밀번호로는 로그인할 수 없습니다.
         try:
             res = httpx.put(
                 f"{SUPABASE_URL}/auth/v1/user",
                 headers=self._headers(access_token),
-                json={"password": password},
+                json={"password": password, **({"data": profile} if profile else {})},
                 timeout=10.0,
             )
         except httpx.HTTPError as exc:
@@ -145,12 +150,26 @@ class SupabaseAuthGateway(AuthGateway):
         detail = PASSWORD_ERROR_MESSAGES.get(error_code, err.get("msg") or "비밀번호를 바꾸지 못했습니다.")
         raise AuthInputError(detail)
 
+    def update_profile(self, access_token: str, profile: dict[str, str | None]) -> AuthUserModel:
+        try:
+            res = httpx.put(
+                f"{SUPABASE_URL}/auth/v1/user",
+                headers=self._headers(access_token),
+                json={"data": profile},
+                timeout=10.0,
+            )
+        except httpx.HTTPError as exc:
+            raise AuthConnectionError(CONNECTION_ERROR_MESSAGE) from exc
+        if res.status_code != 200:
+            raise AuthInputError("프로필을 저장하지 못했습니다.")
+        return self._to_user(res.json())
+
     def clear_password_change(self, user_id: str, role: str | None) -> None:
         # app_metadata는 사용자가 직접 바꿀 수 없어 관리자 키로 변경 필요 표시를 지웁니다.
         try:
             res = httpx.put(
                 f"{SUPABASE_URL}/auth/v1/admin/users/{user_id}",
-                headers=self._admin_headers(),
+                headers=self.admin_headers(),
                 json={"app_metadata": {"role": role, "must_change_password": False}},
                 timeout=10.0,
             )
@@ -160,7 +179,7 @@ class SupabaseAuthGateway(AuthGateway):
             raise AuthConnectionError("비밀번호는 바뀌었지만 계정 상태를 저장하지 못했습니다.")
 
     @staticmethod
-    def _admin_headers() -> dict[str, str]:
+    def admin_headers() -> dict[str, str]:
         # 새 secret 키(sb_secret_)는 apikey 헤더로만 보내고, 기존 service_role JWT는 Authorization에도 보냅니다.
         headers = {"apikey": SUPABASE_SERVICE_ROLE_KEY}
         if not SUPABASE_SERVICE_ROLE_KEY.startswith("sb_"):
@@ -181,9 +200,12 @@ class SupabaseAuthGateway(AuthGateway):
     @staticmethod
     def _to_user(user: dict) -> AuthUserModel:
         app_metadata = user.get("app_metadata") or {}
+        user_metadata = user.get("user_metadata") or {}
         return AuthUserModel(
             email=user.get("email") or "",
             role=app_metadata.get("role"),
             id=user.get("id") or "",
             must_change_password=app_metadata.get("must_change_password") is True,
+            nickname=clean_profile_text(user_metadata.get("nickname"), NICKNAME_MAX_LENGTH),
+            team_role=clean_profile_text(user_metadata.get("team_role"), TEAM_ROLE_MAX_LENGTH),
         )

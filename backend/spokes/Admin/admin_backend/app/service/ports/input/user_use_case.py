@@ -1,10 +1,13 @@
 from abc import ABC, abstractmethod
 
-from backend.spokes.Admin.admin_backend.app.service.dtos.user_dto import UserDto, UserResultDto
+from backend.spokes.Admin.admin_backend.app.service.dtos.user_dto import TeamMemberDto, UserDto, UserResultDto
 
 
 class UserUseCase(ABC):
-    """관리자가 Agent Office 사용자를 만들고 비밀번호를 메일로 보냅니다."""
+    """관리자가 Persona Management 사용자를 만들어 메일로 초대하고, 들어온 팀원을 조회합니다."""
 
     @abstractmethod
     def create(self, data: UserDto) -> UserResultDto: ...
+
+    @abstractmethod
+    def list_team_members(self) -> list[TeamMemberDto]: ...

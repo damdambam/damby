@@ -32,7 +32,12 @@ class AuthGateway(ABC):
         """사용자 상태(app_metadata)를 바꿀 관리자 키가 있는지 확인합니다."""
 
     @abstractmethod
-    def update_password(self, access_token: str, password: str) -> None: ...
+    def update_password(self, access_token: str, password: str, profile: dict[str, str]) -> None:
+        """비밀번호와 프로필(user_metadata)을 한 번에 저장합니다."""
+
+    @abstractmethod
+    def update_profile(self, access_token: str, profile: dict[str, str | None]) -> AuthUserModel:
+        """프로필(user_metadata)을 저장합니다. 값이 None인 항목은 지웁니다."""
 
     @abstractmethod
     def clear_password_change(self, user_id: str, role: str | None) -> None:

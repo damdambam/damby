@@ -10,3 +10,10 @@ class UserDto:
 @dataclass
 class UserResultDto:
     email: str
+
+
+@dataclass
+class TeamMemberDto:
+    id: str
+    name: str
+    team_role: str | None

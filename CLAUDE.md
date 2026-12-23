@@ -162,9 +162,9 @@ npm run build
 ### Step 5. 백엔드 인증 게이트웨이 및 입출력 흐름 검증
 ```powershell
 # 프로젝트 루트에서 실행합니다.
-C:\Users\AMY\anaconda3\envs\venv\python.exe -c "from fastapi.testclient import TestClient; from backend.spokes.Admin.main_backend import main; c = TestClient(main.app); assert c.get('/me').status_code == 401; assert c.post('/login', json={'email': 'bad@example.com', 'password': 'wrong'}).status_code == 401; assert c.post('/admin/users', json={'email': 'new@example.com', 'password': '1234567890'}).status_code == 401; assert c.post('/me/password', json={'password': 'newpass123'}).status_code == 401; print('BACKEND_HARNESS_OK')"
+C:\Users\AMY\anaconda3\envs\venv\python.exe -c "from fastapi.testclient import TestClient; from backend.spokes.Admin.main_backend import main; c = TestClient(main.app); assert c.get('/me').status_code == 401; assert c.post('/login', json={'email': 'bad@example.com', 'password': 'wrong'}).status_code == 401; assert c.post('/admin/users', json={'email': 'new@example.com', 'password': '1234567890'}).status_code == 401; assert c.post('/me/password', json={'password': 'newpass123'}).status_code == 401; assert c.post('/me/profile', json={'nickname': 'name'}).status_code == 401; assert c.get('/team/members').status_code == 401; print('BACKEND_HARNESS_OK')"
 ```
-- **통과 기준**: 미인증 `/me`, 잘못된 Supabase 로그인 시도, 미인증 사용자 생성(`/admin/users`), 미인증 비밀번호 변경(`/me/password`)이 모두 `401`로 차단되고 `BACKEND_HARNESS_OK`가 출력됨.
+- **통과 기준**: 미인증 `/me`, 잘못된 Supabase 로그인 시도, 미인증 사용자 생성(`/admin/users`), 미인증 비밀번호 변경(`/me/password`), 미인증 프로필 수정(`/me/profile`), 미인증 팀원 목록 조회(`/team/members`)가 모두 `401`로 차단되고 `BACKEND_HARNESS_OK`가 출력됨.
 - 새로운 Supabase 입출력 엔드포인트를 추가한 경우, **1) 미인증 차단(`401`)**, **2) 잘못된 입력/거부 처리(`400`/`401`)**, **3) 정상 백엔드 경유 입출력(`200`)** 케이스를 검증 스크립트에 추가해 확인합니다.
 
 ### Step 6. 기존 기능 및 API 연동 회귀 검사

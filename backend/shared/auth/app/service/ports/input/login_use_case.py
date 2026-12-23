@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 
-from backend.shared.auth.app.service.dtos.login_dto import LoginDto, SessionDto, SessionUserDto
+from backend.shared.auth.app.service.dtos.login_dto import LoginDto, PasswordDto, ProfileDto, SessionDto, SessionUserDto
 
 
 class LoginUseCase(ABC):
@@ -22,4 +22,7 @@ class LoginUseCase(ABC):
     def logout(self, access_token: str | None) -> None: ...
 
     @abstractmethod
-    def change_password(self, access_token: str | None, password: str) -> SessionUserDto: ...
+    def change_password(self, access_token: str | None, data: PasswordDto) -> SessionUserDto: ...
+
+    @abstractmethod
+    def update_profile(self, access_token: str | None, data: ProfileDto) -> SessionUserDto: ...

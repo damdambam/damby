@@ -2,7 +2,7 @@ import html
 import os
 
 from backend.shared.auth.domain.constants.role_constants import AGENT_ROLE
-from backend.spokes.Admin.admin_backend.app.service.dtos.user_dto import UserDto, UserResultDto
+from backend.spokes.Admin.admin_backend.app.service.dtos.user_dto import TeamMemberDto, UserDto, UserResultDto
 from backend.spokes.Admin.admin_backend.app.service.exceptions.email_exception import EmailError
 from backend.spokes.Admin.admin_backend.app.service.exceptions.user_exception import UserConfigError, UserMailError
 from backend.spokes.Admin.admin_backend.app.service.ports.input.user_use_case import UserUseCase
@@ -35,6 +35,16 @@ class UserInteractor(UserUseCase):
             raise UserMailError(f"계정은 만들었지만 안내 메일을 보내지 못했습니다. {exc}") from exc
         return UserResultDto(email=email)
 
+    def list_team_members(self) -> list[TeamMemberDto]:
+        """메일로 초대받아 초기 비밀번호까지 바꾼 팀원만 반환합니다. 이메일 전체 주소는 내보내지 않습니다."""
+        if not self.gateway.is_configured():
+            raise UserConfigError("Supabase 관리자 키 설정이 누락되었습니다.")
+        return [
+            TeamMemberDto(id=user.id, name=user.nickname or user.email.split("@")[0], team_role=user.team_role)
+            for user in self.gateway.list_users()
+            if user.role == AGENT_ROLE and not user.must_change_password
+        ]
+
     @staticmethod
     def _account_message(email: str, password: str) -> EmailMessageModel:
         login_url = f"{FRONTEND_URL}/login"
@@ -42,7 +52,7 @@ class UserInteractor(UserUseCase):
             to=email,
             subject="Ask Damby 계정 안내",
             html=(
-                "<p>Ask Damby Agent Office 계정이 만들어졌습니다.</p>"
+                "<p>Ask Damby Persona Management 계정이 만들어졌습니다.</p>"
                 f"<p>이메일: {html.escape(email)}<br>초기 비밀번호: {html.escape(password)}</p>"
                 f'<p><a href="{html.escape(login_url)}">{html.escape(login_url)}</a>에서 로그인해 주세요.'
                 " 처음 로그인하면 비밀번호를 새로 정해야 합니다.</p>"

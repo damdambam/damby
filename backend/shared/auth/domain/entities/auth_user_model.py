@@ -11,3 +11,6 @@ class AuthUserModel:
     id: str = ""
     # 관리자가 만든 계정은 초기 비밀번호를 바꿀 때까지 true입니다(app_metadata).
     must_change_password: bool = False
+    # 팀원이 직접 정한 닉네임과 맡은 역할입니다(user_metadata). 권한을 정하는 role과는 다릅니다.
+    nickname: str | None = None
+    team_role: str | None = None

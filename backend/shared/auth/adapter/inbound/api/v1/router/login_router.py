@@ -10,8 +10,13 @@ from backend.shared.auth.adapter.inbound.api.v1.dependency.session_dependency im
     to_http_exception,
     verify_user,
 )
-from backend.shared.auth.adapter.inbound.api.v1.schema.login_schema import LoginRequest, PasswordRequest, SessionUser
-from backend.shared.auth.app.service.dtos.login_dto import LoginDto, SessionUserDto
+from backend.shared.auth.adapter.inbound.api.v1.schema.login_schema import (
+    LoginRequest,
+    PasswordRequest,
+    ProfileRequest,
+    SessionUser,
+)
+from backend.shared.auth.app.service.dtos.login_dto import LoginDto, PasswordDto, ProfileDto, SessionUserDto
 from backend.shared.auth.app.service.exceptions.auth_exception import AuthError
 
 # 배포(https) 환경에서만 true로 설정합니다. 로컬 http에서는 Secure 쿠키가 저장되지 않습니다.
@@ -94,7 +99,15 @@ def me(user: SessionUserDto = Depends(verify_user)):
 @router.post("/me/password", response_model=SessionUser)
 def change_password(data: PasswordRequest, request: Request):
     try:
-        return login_use_case.change_password(request.cookies.get(COOKIE_NAME), data.password)
+        return login_use_case.change_password(request.cookies.get(COOKIE_NAME), PasswordDto(**data.model_dump()))
+    except AuthError as exc:
+        raise to_http_exception(exc) from exc
+
+
+@router.post("/me/profile", response_model=SessionUser)
+def update_profile(data: ProfileRequest, request: Request):
+    try:
+        return login_use_case.update_profile(request.cookies.get(COOKIE_NAME), ProfileDto(**data.model_dump()))
     except AuthError as exc:
         raise to_http_exception(exc) from exc
 
