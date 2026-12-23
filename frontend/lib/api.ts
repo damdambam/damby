@@ -18,12 +18,6 @@ function getBaseUrl(backend: keyof typeof BACKEND_PORTS) {
   return BACKEND_URLS[backend] || `http://${window.location.hostname}:${BACKEND_PORTS[backend]}`;
 }
 
-// Google 로그인은 화면 전체가 이동해야 해서 fetch 대신 백엔드 주소로 이동합니다.
-export function startGoogleLogin() {
-  const loginUrl = new URL("/auth/google", getBaseUrl("main"));
-  window.location.assign(loginUrl.href);
-}
-
 export async function api<T>(
   path: string,
   body?: object,

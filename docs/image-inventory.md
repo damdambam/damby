@@ -33,7 +33,6 @@
 | components/pixel-icons.tsx `Cctv` | `/cctv` 제목 | CCTV | 24x24 | 아이콘 | 새로 그림 → `CctvIcon` 16x16 |
 | components/icons.tsx `CrystalBallIcon` | `/`, `/persona`, `/admin` | 수정구슬 | 24x24 | 아이콘 | 새로 그림 → `CrystalBallIcon` 16x16 |
 | components/pixel-icons.tsx 나머지 | 전체 | 화살표·닫기·메뉴 등 | 24x24 | 단색 UI 기호 | 유지 (이미 픽셀 SVG) |
-| components/login-form.tsx | `/login` | Apple·Google·Meta 로고 | 24x24 | 상표 로고 | 유지 (변형하지 않음) |
 
 CSS background로 쓰던 이미지는 없었습니다.
 

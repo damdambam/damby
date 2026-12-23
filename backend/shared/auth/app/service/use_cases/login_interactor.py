@@ -21,6 +21,8 @@ from backend.shared.auth.domain.constants.role_constants import AGENT_ROLE
 from backend.shared.auth.domain.entities.auth_session_model import AuthSessionModel
 from backend.shared.auth.domain.entities.auth_user_model import AuthUserModel
 
+NOT_INVITED_MESSAGE = "초대받은 팀원만 로그인할 수 있습니다."
+
 
 class LoginInteractor(LoginUseCase):
     def __init__(self, gateway: AuthGateway, repository: LoginRepository):
@@ -38,10 +40,12 @@ class LoginInteractor(LoginUseCase):
         user = self.gateway.fetch_user(access_token)
         if user is None:
             raise AuthUnauthorizedError("로그인 세션이 유효하지 않습니다.")
+        if not is_team_account(user):
+            raise AuthUnauthorizedError(NOT_INVITED_MESSAGE)
         return self._to_session_user(user)
 
     def login(self, data: LoginDto) -> SessionDto:
-        """Supabase가 승인한 경우에만 세션 정보를 반환합니다."""
+        """Supabase가 승인했고, 관리자이거나 초대받은 계정일 때만 세션 정보를 반환합니다."""
         self._require_config()
         email = data.email.strip()
         if not email or not data.password:
@@ -51,6 +55,9 @@ class LoginInteractor(LoginUseCase):
         print(f"[LOGIN] email={email}, time={datetime.now().strftime('%Y-%m-%d %H:%M:%S')}", flush=True)
 
         session = self.gateway.sign_in_with_password(email, data.password)
+        if not is_team_account(session.user):
+            self.gateway.sign_out(session.access_token)
+            raise AuthUnauthorizedError(NOT_INVITED_MESSAGE)
         self._record_login(session.user)
         self._save_online_until(session.user, int(time.time()) + session.expires_in)
         return self._to_session(session)
@@ -60,12 +67,15 @@ class LoginInteractor(LoginUseCase):
         return self.gateway.authorize_url(code_verifier)
 
     def exchange_oauth_code(self, code: str, code_verifier: str) -> SessionDto | None:
-        """Supabase가 승인한 경우에만 세션 정보를 반환합니다."""
+        """Supabase가 승인했고, 관리자이거나 초대받은 계정일 때만 세션 정보를 반환합니다."""
         self._require_config()
         if not code or not code_verifier:
             return None
         session = self.gateway.exchange_code(code, code_verifier)
         if session is None:
+            return None
+        if not is_team_account(session.user):
+            self.gateway.sign_out(session.access_token)
             return None
         self._record_login(session.user)
         self._save_online_until(session.user, int(time.time()) + session.expires_in)
