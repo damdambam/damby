@@ -42,3 +42,7 @@ class AuthGateway(ABC):
     @abstractmethod
     def clear_password_change(self, user_id: str, role: str | None) -> None:
         """초기 비밀번호 변경 필요 표시를 지웁니다."""
+
+    @abstractmethod
+    def save_online_until(self, user_id: str, online_until: int | None) -> None:
+        """로그인 세션이 끝나는 시각을 저장합니다. None이면 지웁니다."""

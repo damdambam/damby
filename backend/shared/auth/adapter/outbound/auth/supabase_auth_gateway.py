@@ -21,7 +21,7 @@ from backend.shared.auth.domain.entities.auth_user_model import AuthUserModel
 
 SUPABASE_URL = os.getenv("SUPABASE_URL", "")
 SUPABASE_PUBLISHABLE_KEY = os.getenv("SUPABASE_PUBLISHABLE_KEY", "")
-# 비밀번호 변경 필요 표시(app_metadata)를 지울 때만 쓰는 관리자 키입니다. 백엔드에만 둡니다.
+# 계정 상태(app_metadata)를 바꿀 때만 쓰는 관리자 키입니다. 백엔드에만 둡니다.
 SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
 # Google 로그인 후 돌아올 주소입니다. 배포 환경에서는 환경변수로 설정합니다.
 BACKEND_URL = os.getenv("BACKEND_URL", "http://127.0.0.1:8080").rstrip("/")
@@ -165,18 +165,28 @@ class SupabaseAuthGateway(AuthGateway):
         return self._to_user(res.json())
 
     def clear_password_change(self, user_id: str, role: str | None) -> None:
-        # app_metadata는 사용자가 직접 바꿀 수 없어 관리자 키로 변경 필요 표시를 지웁니다.
+        self._update_app_metadata(
+            user_id,
+            {"role": role, "must_change_password": False},
+            "비밀번호는 바뀌었지만 계정 상태를 저장하지 못했습니다.",
+        )
+
+    def save_online_until(self, user_id: str, online_until: int | None) -> None:
+        self._update_app_metadata(user_id, {"online_until": online_until}, "접속 상태를 저장하지 못했습니다.")
+
+    def _update_app_metadata(self, user_id: str, values: dict, error_message: str) -> None:
+        # app_metadata는 사용자가 직접 바꿀 수 없어 관리자 키로 저장합니다. 보낸 항목만 바뀌고 None은 지워집니다.
         try:
             res = httpx.put(
                 f"{SUPABASE_URL}/auth/v1/admin/users/{user_id}",
                 headers=self.admin_headers(),
-                json={"app_metadata": {"role": role, "must_change_password": False}},
+                json={"app_metadata": values},
                 timeout=10.0,
             )
         except httpx.HTTPError as exc:
             raise AuthConnectionError(CONNECTION_ERROR_MESSAGE) from exc
         if res.status_code != 200:
-            raise AuthConnectionError("비밀번호는 바뀌었지만 계정 상태를 저장하지 못했습니다.")
+            raise AuthConnectionError(error_message)
 
     @staticmethod
     def admin_headers() -> dict[str, str]:

@@ -1,5 +1,5 @@
 from datetime import datetime
-import os
+import time
 
 from backend.shared.auth.app.service.dtos.login_dto import LoginDto, PasswordDto, ProfileDto, SessionDto, SessionUserDto
 from backend.shared.auth.app.service.exceptions.auth_exception import (
@@ -11,6 +11,7 @@ from backend.shared.auth.app.service.exceptions.auth_exception import (
 from backend.shared.auth.app.service.ports.input.login_use_case import LoginUseCase
 from backend.shared.auth.app.service.ports.output.auth_gateway import AuthGateway
 from backend.shared.auth.app.service.ports.output.login_repository import LoginRepository
+from backend.shared.auth.app.service.team_policy import is_admin, is_joined_member, is_team_account
 from backend.shared.auth.domain.constants.profile_constants import (
     NICKNAME_MAX_LENGTH,
     TEAM_ROLE_MAX_LENGTH,
@@ -19,9 +20,6 @@ from backend.shared.auth.domain.constants.profile_constants import (
 from backend.shared.auth.domain.constants.role_constants import AGENT_ROLE
 from backend.shared.auth.domain.entities.auth_session_model import AuthSessionModel
 from backend.shared.auth.domain.entities.auth_user_model import AuthUserModel
-
-# 관리자 화면에 접속할 수 있는 계정입니다. 설정하지 않으면 아무도 관리자가 아닙니다.
-ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "").strip().lower()
 
 
 class LoginInteractor(LoginUseCase):
@@ -54,6 +52,7 @@ class LoginInteractor(LoginUseCase):
 
         session = self.gateway.sign_in_with_password(email, data.password)
         self._record_login(session.user)
+        self._save_online_until(session.user, int(time.time()) + session.expires_in)
         return self._to_session(session)
 
     def google_authorize_url(self, code_verifier: str) -> str:
@@ -69,11 +68,19 @@ class LoginInteractor(LoginUseCase):
         if session is None:
             return None
         self._record_login(session.user)
+        self._save_online_until(session.user, int(time.time()) + session.expires_in)
         return self._to_session(session)
 
     def logout(self, access_token: str | None) -> None:
-        if access_token and self.gateway.is_configured():
-            self.gateway.sign_out(access_token)
+        if not access_token or not self.gateway.is_configured():
+            return
+        try:
+            user = self.gateway.fetch_user(access_token)
+        except AuthError:
+            user = None
+        if user:
+            self._save_online_until(user, None)
+        self.gateway.sign_out(access_token)
 
     def change_password(self, access_token: str | None, data: PasswordDto) -> SessionUserDto:
         """비밀번호와 입력한 프로필을 저장하고, 초기 비밀번호 변경 필요 표시를 지웁니다."""
@@ -102,7 +109,7 @@ class LoginInteractor(LoginUseCase):
     def update_profile(self, access_token: str | None, data: ProfileDto) -> SessionUserDto:
         """로그인한 사용자 자신의 닉네임과 맡은 역할을 저장합니다."""
         user = self.get_user(access_token)
-        if user.is_agent and not self.repository.is_configured():
+        if (user.is_admin or user.is_agent) and not self.repository.is_configured():
             raise AuthConfigError("Supabase 관리자 키 설정이 누락되었습니다.")
         if user.must_change_password:
             raise AuthInputError("초기 비밀번호를 먼저 바꿔 주세요.")
@@ -110,13 +117,13 @@ class LoginInteractor(LoginUseCase):
         if not profile["nickname"]:
             raise AuthInputError("닉네임을 입력해 주세요.")
         updated = self.gateway.update_profile(access_token, profile)
-        if updated.role == AGENT_ROLE:
+        if is_joined_member(updated):
             self.repository.save_profile(updated.email, self._display_name(updated), updated.team_role)
         return self._to_session_user(updated)
 
     def _record_login(self, user: AuthUserModel) -> None:
-        """초기 비밀번호까지 바꾼 팀원의 로그인을 DB에 남깁니다. 실패해도 로그인은 막지 않습니다."""
-        if user.role != AGENT_ROLE or user.must_change_password:
+        """팀원의 로그인을 DB에 남깁니다. 실패해도 로그인은 막지 않습니다."""
+        if not is_joined_member(user):
             return
         if not self.repository.is_configured():
             print("[USER_DB] Supabase 관리자 키가 없어 로그인 기록을 저장하지 않았습니다.", flush=True)
@@ -125,6 +132,15 @@ class LoginInteractor(LoginUseCase):
             self.repository.record_login(user.email, self._display_name(user), user.team_role)
         except AuthError as exc:
             print(f"[USER_DB] {exc}", flush=True)
+
+    def _save_online_until(self, user: AuthUserModel, online_until: int | None) -> None:
+        """페르소나 사무실에 보일 접속 상태를 저장합니다. 실패해도 로그인·로그아웃은 막지 않습니다."""
+        if not is_team_account(user) or not self.gateway.can_manage_users():
+            return
+        try:
+            self.gateway.save_online_until(user.id, online_until)
+        except AuthError as exc:
+            print(f"[ONLINE] {exc}", flush=True)
 
     @staticmethod
     def _display_name(user: AuthUserModel) -> str:
@@ -149,7 +165,7 @@ class LoginInteractor(LoginUseCase):
         return SessionUserDto(
             id=user.id,
             email=user.email,
-            is_admin=bool(ADMIN_EMAIL) and user.email.lower() == ADMIN_EMAIL,
+            is_admin=is_admin(user),
             is_agent=user.role == AGENT_ROLE,
             must_change_password=user.must_change_password,
             nickname=user.nickname,

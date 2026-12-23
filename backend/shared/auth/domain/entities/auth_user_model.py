@@ -14,3 +14,5 @@ class AuthUserModel:
     # 팀원이 직접 정한 닉네임과 맡은 역할입니다(user_metadata). 권한을 정하는 role과는 다릅니다.
     nickname: str | None = None
     team_role: str | None = None
+    # 로그인 세션이 끝나는 시각(epoch 초)입니다. 로그아웃하면 비웁니다(app_metadata).
+    online_until: int | None = None

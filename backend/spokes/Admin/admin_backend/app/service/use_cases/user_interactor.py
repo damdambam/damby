@@ -1,6 +1,7 @@
 import html
 import os
 
+from backend.shared.auth.app.service.team_policy import is_joined_member, is_online
 from backend.shared.auth.domain.constants.role_constants import AGENT_ROLE
 from backend.spokes.Admin.admin_backend.app.service.dtos.user_dto import TeamMemberDto, UserDto, UserResultDto
 from backend.spokes.Admin.admin_backend.app.service.exceptions.email_exception import EmailError
@@ -36,13 +37,19 @@ class UserInteractor(UserUseCase):
         return UserResultDto(email=email)
 
     def list_team_members(self) -> list[TeamMemberDto]:
-        """메일로 초대받아 초기 비밀번호까지 바꾼 팀원만 반환합니다. 이메일 전체 주소는 내보내지 않습니다."""
+        """관리자를 포함해 지금 로그인해 있는 팀원만 반환합니다. 이메일 전체 주소는 내보내지 않습니다."""
         if not self.gateway.is_configured():
             raise UserConfigError("Supabase 관리자 키 설정이 누락되었습니다.")
+        members = [user for user in self.gateway.list_users() if is_joined_member(user)]
         return [
-            TeamMemberDto(id=user.id, name=user.nickname or user.email.split("@")[0], team_role=user.team_role)
-            for user in self.gateway.list_users()
-            if user.role == AGENT_ROLE and not user.must_change_password
+            TeamMemberDto(
+                id=user.id,
+                name=user.nickname or user.email.split("@")[0],
+                team_role=user.team_role,
+                seat_number=seat_number,
+            )
+            for seat_number, user in enumerate(members)
+            if is_online(user)
         ]
 
     @staticmethod

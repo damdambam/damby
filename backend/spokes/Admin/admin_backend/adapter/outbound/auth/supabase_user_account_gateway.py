@@ -85,6 +85,7 @@ class SupabaseUserAccountGateway(UserAccountGateway):
     def _to_user(user: dict) -> AuthUserModel:
         app_metadata = user.get("app_metadata") or {}
         user_metadata = user.get("user_metadata") or {}
+        online_until = app_metadata.get("online_until")
         return AuthUserModel(
             email=user.get("email") or "",
             role=app_metadata.get("role"),
@@ -92,4 +93,5 @@ class SupabaseUserAccountGateway(UserAccountGateway):
             must_change_password=app_metadata.get("must_change_password") is True,
             nickname=clean_profile_text(user_metadata.get("nickname"), NICKNAME_MAX_LENGTH),
             team_role=clean_profile_text(user_metadata.get("team_role"), TEAM_ROLE_MAX_LENGTH),
+            online_until=online_until if isinstance(online_until, int) else None,
         )
