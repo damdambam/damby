@@ -72,7 +72,7 @@ export function CctvToc() {
         aria-current={active ? "location" : undefined}
         className={cn(
           ITEM_CLASS,
-          active ? "pixel-btn font-semibold text-foreground tint-blush" : "border-transparent text-muted-foreground hover:bg-secondary",
+          active ? "pixel-btn font-semibold" : "border-transparent text-muted-foreground hover:bg-secondary",
         )}
       >
         {content}
@@ -88,7 +88,7 @@ export function CctvToc() {
           aria-expanded={open}
           aria-controls="cctv-toc"
           onClick={() => setOpen((prev) => !prev)}
-          className="font-semibold tint-sky"
+          className="font-semibold"
         >
           {open ? <X aria-hidden="true" /> : <List aria-hidden="true" />}
           {open ? "목차 닫기" : "목차 열기"}

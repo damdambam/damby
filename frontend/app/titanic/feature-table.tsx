@@ -77,7 +77,7 @@ export function FeatureTable() {
       )}
 
       {features && (
-        <div className="mt-4 overflow-x-auto pixel-box tint-surface">
+        <div className="mt-4 overflow-x-auto pixel-box">
           <table className="w-full min-w-[56rem] text-left text-sm tabular-nums">
             <thead className="bg-table-head text-muted-foreground">
               <tr>

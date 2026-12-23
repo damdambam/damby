@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CircleUserRound, House } from "@/components/pixel-icons";
+import { CircleUserRound } from "@/components/pixel-icons";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -13,7 +13,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/auth-store";
 
 const NAV_ITEMS = [
@@ -23,48 +22,44 @@ const NAV_ITEMS = [
   { label: "CCTV", href: "/cctv" },
 ] as const;
 
-const NAV_ITEM_CLASS = "border-2 px-3 py-1.5 sm:px-4";
-
-// 홈 버튼 + 화면 메뉴 + 로그인/사용자 메뉴로 구성된 공통 상단 바
+// 나무 데크 막대(높이 64px): 로고(홈) + 화면 메뉴 + 로그인/사용자 메뉴로 구성된 공통 상단 바
 export function AppHeader() {
   const pathname = usePathname();
   const userEmail = useAuthStore((state) => state.userEmail);
 
   return (
-    <header className="relative z-10 mx-auto w-full max-w-7xl px-6 md:px-10">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pixel-divider py-4 md:grid md:grid-cols-[1fr_auto_1fr]">
+    <header className="pixel-deck relative z-10 border-b-4 border-wood-700">
+      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-4 px-4 md:h-15 md:flex-nowrap md:px-10">
         <Link
           href="/"
           aria-label="Ask Damby 홈으로 이동"
-          className="flex items-center gap-2 justify-self-start text-lg font-semibold tracking-tight"
+          className="mr-auto flex h-15 items-center bg-wood-500 px-2 font-pixel text-[24px] text-paper"
         >
-          <House className="size-5" aria-hidden="true" />
-          <span>Ask Damby</span>
+          askdamby
         </Link>
 
         <nav
           aria-label="주요 메뉴"
-          className="order-last flex w-full items-center justify-center gap-1 text-sm font-medium md:order-none md:w-auto"
+          className="order-last flex w-full items-center gap-2 pb-4 md:order-none md:w-auto md:pb-0"
         >
           {NAV_ITEMS.map(({ label, href }) => {
             const active = pathname === href || pathname.startsWith(`${href}/`);
             return (
-              <Link
+              <Button
                 key={label}
-                href={href}
+                variant={active ? "default" : "outline"}
+                nativeButton={false}
                 aria-current={active ? "page" : undefined}
-                className={cn(
-                  NAV_ITEM_CLASS,
-                  active ? "pixel-btn tint-lavender" : "border-transparent transition-colors hover:bg-secondary",
-                )}
+                className="flex-1 px-2 sm:px-4 md:flex-none"
+                render={<Link href={href} />}
               >
                 {label}
-              </Link>
+              </Button>
             );
           })}
         </nav>
 
-        <div className="flex min-h-10 items-center justify-self-end">
+        <div className="flex items-center">
           {userEmail && pathname !== "/" ? (
             <UserMenu userEmail={userEmail} />
           ) : (
@@ -97,7 +92,8 @@ function UserMenu({ userEmail }: { userEmail: string }) {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         {isAdmin && <DropdownMenuItem render={<Link href="/admin" />}>ADMIN</DropdownMenuItem>}
-        {!isAdmin && isAgent && <DropdownMenuItem render={<Link href="/admin" />}>AGENT OFFICE</DropdownMenuItem>}
+        {!isAdmin && isAgent && <DropdownMenuItem render={<Link href="/admin" />}>PERSONA MANAGEMENT</DropdownMenuItem>}
+        <DropdownMenuItem render={<Link href="/account/profile" />}>내 프로필 수정</DropdownMenuItem>
         <DropdownMenuItem
           onClick={async () => {
             await logout();

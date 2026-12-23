@@ -93,11 +93,11 @@ export function EmailDialog() {
       <DialogTrigger
         title="Email"
         aria-label="이메일 보내기"
-        className="pixel-btn flex size-10 items-center justify-center tint-sky"
+        className="pixel-btn flex size-10 items-center justify-center"
       >
         <Mail className="size-4" />
       </DialogTrigger>
-      <DialogContent className="tint-sky">
+      <DialogContent>
         <DialogTitle>이메일 보내기</DialogTitle>
         <DialogDescription>Resend로 이메일을 전송합니다.</DialogDescription>
         <form
@@ -179,7 +179,7 @@ export function EmailDialog() {
                 {files.map((file, index) => (
                   <li
                     key={`${file.name}-${file.lastModified}-${index}`}
-                    className="flex items-center gap-2 pixel-box tint-surface px-3 py-1.5 text-xs"
+                    className="flex items-center gap-2 pixel-box px-3 py-1.5 text-xs"
                   >
                     {file.type.startsWith("image/")
                       ? <ImagePlus aria-hidden="true" className="size-3.5 shrink-0" />

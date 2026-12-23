@@ -1,31 +1,75 @@
 /*
- * Pixel UI 테마
- * 모양(모서리·테두리·그림자·글꼴·움직임)만 정의합니다. 색은 globals.css의 기존 팔레트 변수만 참조합니다.
- * 색 지정: tint-lavender | tint-mint | tint-peach | tint-sky | tint-blush | tint-surface
+ * 픽셀 마을 테마
+ * 디자인 토큰(색)과 모양(테두리·그림자·글꼴·움직임)을 정의합니다.
+ * Tailwind v4는 tailwind.config 대신 @theme로 색을 등록합니다(bg-sand-100, text-ink 등).
+ * 색 값은 src/shared/ui/pixel/palette.ts와 같아야 합니다.
  */
 
 @theme inline {
-    --font-pixel: var(--font-galmuri), var(--font-noto-sans-kr), monospace;
-    /* 픽셀 글꼴은 이 네 크기만 씁니다. */
+    --color-sand-100: var(--sand-100);
+    --color-sand-300: var(--sand-300);
+    --color-sand-500: var(--sand-500);
+    --color-sea-300: var(--sea-300);
+    --color-sea-500: var(--sea-500);
+    --color-sea-700: var(--sea-700);
+    --color-wood-300: var(--wood-300);
+    --color-wood-500: var(--wood-500);
+    --color-wood-700: var(--wood-700);
+    --color-roof-500: var(--roof-500);
+    --color-roof-700: var(--roof-700);
+    --color-grass-400: var(--grass-400);
+    --color-grass-600: var(--grass-600);
+    --color-ink: var(--ink);
+    --color-paper: var(--paper);
+    --color-status-online: var(--status-online);
+    --color-status-busy: var(--status-busy);
+    --color-status-offline: var(--status-offline);
+    --color-office-floor: var(--office-floor);
+    --color-office-wall: var(--office-wall);
+    --color-office-carpet-green: var(--office-carpet-green);
+    --color-office-rug-purple: var(--office-rug-purple);
+    --color-office-carpet-navy: var(--office-carpet-navy);
+    --color-office-tile: var(--office-tile);
+    --color-accent-teal: var(--accent-teal);
+    --font-pixel: var(--font-galmuri), var(--font-pretendard), monospace;
+    /* 갈무리11은 원본 크기(12px)의 정수배로만 씁니다. */
     --text-pixel-s: 12px;
-    --text-pixel-m: 16px;
-    --text-pixel-l: 24px;
-    --text-pixel-xl: 32px;
-    /* 기존 컴포넌트에 직접 적혀 있던 색을 토큰으로 옮겼습니다(값 변경 없음). */
-    --color-indicator: #9fa5db;
-    --color-table-head: #dfe1f1;
-    --color-chip: #e6e6ee;
+    --text-pixel-m: 24px;
+    --text-pixel-l: 36px;
+    --color-indicator: var(--roof-500);
+    --color-table-head: var(--sand-300);
+    --color-chip: var(--paper);
     --default-transition-timing-function: var(--pixel-steps);
 }
 
 :root {
-    /* 테두리·그림자 색은 팔레트에서 가장 진한 글자색입니다. */
-    --pixel-ink: var(--foreground);
+    --sand-100: #FBF0C9;
+    --sand-300: #F2D78C;
+    --sand-500: #E3BC63;
+    --sea-300: #5EC8F2;
+    --sea-500: #2E9BE0;
+    --sea-700: #1F6FB8;
+    --wood-300: #D9A066;
+    --wood-500: #B9773F;
+    --wood-700: #7A4A26;
+    --roof-500: #E0565B;
+    --roof-700: #A83A45;
+    --grass-400: #8CC56A;
+    --grass-600: #5E9E45;
+    --ink: #3B2A20;
+    --paper: #FFFDF6;
+    --status-online: #22C55E;
+    --status-busy: #F59E0B;
+    --status-offline: #9CA3AF;
+    --office-floor: #F2B25C;
+    --office-wall: #F6E3CF;
+    --office-carpet-green: #12473A;
+    --office-rug-purple: #5B2A6E;
+    --office-carpet-navy: #2B3A67;
+    --office-tile: #C9D3DE;
+    --accent-teal: #0F766E;
+    --pixel-ink: var(--ink);
     --pixel-border-sm: 2px;
-    --pixel-border: 3px;
-    --pixel-shadow-sm: 2px 2px 0 0 var(--pixel-ink);
-    --pixel-shadow: 4px 4px 0 0 var(--pixel-ink);
-    --pixel-press: translate(2px, 2px);
     --pixel-steps: steps(4);
 }
 
@@ -48,20 +92,20 @@
     }
 
     /* 제목·버튼·라벨·메뉴는 픽셀 글꼴. 그 안에서는 Tailwind 글자 크기를 픽셀 크기로 바꿔 끼웁니다. */
-    :where(h1, h2, h3, h4, h5, h6, button, label, legend, th, nav, [role="tab"], [role="menuitem"], [data-slot="badge"], .pixel-btn) {
+    :where(h1, h2, h3, h4, h5, h6, button, label, legend, th, nav, [role="tab"], [role="menuitem"], [data-slot="badge"], .pixel-btn, .pixel-btn-wood) {
         font-family: var(--font-pixel);
         --text-xs: var(--text-pixel-s);
         --text-sm: var(--text-pixel-s);
-        --text-base: var(--text-pixel-m);
+        --text-base: var(--text-pixel-s);
         --text-lg: var(--text-pixel-m);
-        --text-xl: var(--text-pixel-l);
-        --text-2xl: var(--text-pixel-l);
-        --text-3xl: var(--text-pixel-xl);
-        --text-4xl: var(--text-pixel-xl);
+        --text-xl: var(--text-pixel-m);
+        --text-2xl: var(--text-pixel-m);
+        --text-3xl: var(--text-pixel-m);
+        --text-4xl: var(--text-pixel-l);
         -webkit-font-smoothing: none;
     }
 
-    :where(button, label, legend, th, nav, [role="tab"], [role="menuitem"], [data-slot="badge"], .pixel-btn) {
+    :where(button, label, legend, th, nav, [role="tab"], [role="menuitem"], [data-slot="badge"], .pixel-btn, .pixel-btn-wood) {
         font-size: var(--text-pixel-s);
     }
 
@@ -79,73 +123,121 @@
     }
 }
 
-@utility tint-lavender {
-    --tint: var(--color-lavender);
-    --tint-hover: var(--color-sky);
-}
-
-@utility tint-mint {
-    --tint: var(--color-mint);
-    --tint-hover: var(--color-sky);
-}
-
-@utility tint-peach {
-    --tint: var(--color-peach);
-    --tint-hover: var(--color-blush);
-}
-
-@utility tint-sky {
-    --tint: var(--color-sky);
-    --tint-hover: var(--color-lavender);
-}
-
-@utility tint-blush {
-    --tint: var(--color-blush);
-    --tint-hover: var(--color-peach);
-}
-
-@utility tint-surface {
-    --tint: var(--popover);
-    --tint-hover: var(--secondary);
-}
-
-/* 카드·패널·모달 */
+/*
+ * 나무 액자 카드(PixelPanel): 바깥 4px wood-700, 안쪽 4px wood-300, 네 모서리 2x2px 못, 속은 paper.
+ * linear-gradient는 단색 면을 겹치는 용도로만 쓰며 색이 번지는 구간은 없습니다.
+ * 안쪽 색을 바꿀 때는 --panel을 지정합니다. 액자 안의 액자는 2px 테두리만 둡니다.
+ */
 @utility pixel-box {
-    border: var(--pixel-border) solid var(--pixel-ink);
-    background-color: var(--tint, var(--popover));
-    box-shadow: var(--pixel-shadow);
+    --nail: linear-gradient(var(--ink), var(--ink)) no-repeat border-box;
+    border: 8px solid transparent;
+    background:
+        var(--nail) 3px 3px / 2px 2px,
+        var(--nail) calc(100% - 3px) 3px / 2px 2px,
+        var(--nail) 3px calc(100% - 3px) / 2px 2px,
+        var(--nail) calc(100% - 3px) calc(100% - 3px) / 2px 2px,
+        linear-gradient(var(--panel, var(--paper)), var(--panel, var(--paper))) padding-box,
+        linear-gradient(var(--wood-300), var(--wood-300)) 4px 4px / calc(100% - 8px) calc(100% - 8px) no-repeat border-box,
+        linear-gradient(var(--wood-700), var(--wood-700)) border-box;
+    box-shadow: 0 2px 0 0 var(--ink);
+    color: var(--ink);
+
+    :where(.pixel-box) & {
+        border: 2px solid var(--wood-700);
+        background: var(--panel, var(--paper));
+        box-shadow: 0 2px 0 0 var(--wood-700);
+    }
 }
 
 /* 배지·작은 칩처럼 작은 상자 */
 @utility pixel-box-sm {
     border: var(--pixel-border-sm) solid var(--pixel-ink);
-    background-color: var(--tint, var(--popover));
-    box-shadow: var(--pixel-shadow-sm);
+    background-color: var(--paper);
+    box-shadow: 0 2px 0 0 var(--pixel-ink);
 }
 
-/* 버튼: hover는 다른 파스텔, 누르면 2px 들어가며 그림자가 줄어듭니다. */
+/* 버튼(PixelButton): 누르면 2px 내려가며 그림자가 2px로 줄어듭니다. */
 @utility pixel-btn {
-    border: var(--pixel-border-sm) solid var(--pixel-ink);
-    background-color: var(--tint, var(--secondary));
-    box-shadow: var(--pixel-shadow);
+    background-color: var(--roof-500);
+    box-shadow: 0 4px 0 0 var(--roof-700);
+    color: var(--paper);
     font-family: var(--font-pixel);
-    transition-property: background-color, transform, box-shadow;
-    transition-duration: 120ms;
-    transition-timing-function: var(--pixel-steps);
-
-    &:hover {
-        background-color: var(--tint-hover, var(--color-lavender));
-    }
 
     &:active {
-        transform: var(--pixel-press);
-        box-shadow: var(--pixel-shadow-sm);
+        transform: translateY(2px);
+        box-shadow: 0 2px 0 0 var(--roof-700);
     }
+}
+
+@utility pixel-btn-wood {
+    background-color: var(--wood-300);
+    box-shadow: 0 4px 0 0 var(--wood-700);
+    color: var(--ink);
+    font-family: var(--font-pixel);
+
+    &:active {
+        transform: translateY(2px);
+        box-shadow: 0 2px 0 0 var(--wood-700);
+    }
+}
+
+/* 모래 바탕 (64x64 타일을 x2) */
+@utility pixel-sand {
+    background: var(--sand-100) url("/town/sand.png") 0 0 / 128px 128px;
+    image-rendering: pixelated;
+}
+
+/* 바다: 32x32 물결 타일 2프레임을 1.2초마다 번갈아 보여 줍니다. */
+@utility pixel-sea {
+    background: var(--sea-300) url("/town/wave-1.png") 0 0 / 64px 64px;
+    image-rendering: pixelated;
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--sea-300) url("/town/wave-2.png") 0 0 / 64px 64px;
+        animation: pixel-swap 1.2s step-end infinite;
+    }
+}
+
+/* 해안선: 8px 계단 지그재그 타일 */
+@utility pixel-shore {
+    background: url("/town/shore.png") 0 0 / 128px 32px repeat-x;
+    image-rendering: pixelated;
+}
+
+/* 나무 데크: 16px마다 세로 판자선 */
+@utility pixel-deck {
+    background: repeating-linear-gradient(90deg, var(--wood-500) 0 14px, var(--wood-700) 14px 16px);
+}
+
+@utility pixel-float {
+    animation: pixel-float 1s steps(2) infinite;
+}
+
+/* 2프레임 가로 시트. 시트 너비의 절반씩 옮깁니다. */
+@utility pixel-sprite {
+    animation: pixel-sprite 0.8s steps(2) infinite;
+}
+
+@keyframes pixel-swap {
+    0% { opacity: 0; }
+    50%, 100% { opacity: 1; }
+}
+
+@keyframes pixel-float {
+    from { translate: 0 0; }
+    to { translate: 0 -4px; }
+}
+
+@keyframes pixel-sprite {
+    to { transform: translateX(-100%); }
 }
 
 /* 입력창·셀렉트 */
 @utility pixel-input {
-    border: var(--pixel-border) solid var(--pixel-ink);
+    border: var(--pixel-border-sm) solid var(--pixel-ink);
     background-color: var(--popover);
 }
 

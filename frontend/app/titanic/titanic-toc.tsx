@@ -70,7 +70,7 @@ export function TitanicToc() {
       "aria-current": active ? ("page" as const) : undefined,
       className: cn(
         ITEM_CLASS,
-        active ? "pixel-btn font-semibold text-foreground tint-lavender" : "border-transparent text-muted-foreground hover:bg-secondary",
+        active ? "pixel-btn font-semibold" : "border-transparent text-muted-foreground hover:bg-secondary",
       ),
     };
 
@@ -89,7 +89,7 @@ export function TitanicToc() {
           aria-expanded={open}
           aria-controls="titanic-toc"
           onClick={() => setOpen((prev) => !prev)}
-          className="font-semibold tint-sky"
+          className="font-semibold"
         >
           {open ? <X aria-hidden="true" /> : <List aria-hidden="true" />}
           {open ? "목차 닫기" : "목차 열기"}

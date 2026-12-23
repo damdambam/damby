@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "@/components/pixel-icons";
 import { Badge } from "@/components/ui/badge";
+import { PixelScene } from "@/src/shared/ui/pixel/PixelImage";
 import { PERSONA_MENUS } from "./persona-menus";
 
 export function PersonaMenuGrid() {
@@ -12,16 +12,9 @@ export function PersonaMenuGrid() {
           <li key={slug}>
             <Link
               href={`/persona/${slug}`}
-              className="group pixel-box block h-full overflow-hidden transition-transform hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              className="group pixel-box block h-full overflow-hidden hover:-translate-y-0.5"
             >
-              <Image
-                src={`/images/persona-${slug}.png`}
-                alt=""
-                width={900}
-                height={600}
-                sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
-                className="aspect-[3/2] w-full object-cover"
-              />
+              <PixelScene id={`persona-${slug}`} />
               <div className="p-5">
                 <div className="flex items-center justify-between gap-3">
                   <h2 className="text-lg font-semibold">{title}</h2>

@@ -67,7 +67,7 @@ export function PersonaForm() {
           </div>
         </div>
 
-        <Button type="submit" size="lg" disabled={loading} className="w-full tint-blush sm:w-auto sm:px-8">
+        <Button type="submit" size="lg" disabled={loading} className="w-full sm:w-auto sm:px-8">
           {loading ? "조회하는 중…" : "조회"}
         </Button>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}

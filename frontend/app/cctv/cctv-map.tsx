@@ -176,7 +176,7 @@ export function CctvMap() {
   }
 
   return (
-    <section aria-labelledby="cctv-map-title" className="pixel-box p-4 tint-blush sm:p-6">
+    <section aria-labelledby="cctv-map-title" className="pixel-box p-4 sm:p-6">
       <header className="pixel-divider pb-4">
         <h2 id="cctv-map-title" className="scroll-mt-6 text-lg font-semibold">{title}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -186,7 +186,7 @@ export function CctvMap() {
 
       <form
         aria-labelledby="simulation-title"
-        className="mt-4 pixel-box tint-surface p-4"
+        className="mt-4 pixel-box p-4"
         onSubmit={(event) => {
           event.preventDefault();
           void runSimulation(simulation);
@@ -212,7 +212,7 @@ export function CctvMap() {
             <Button
               type="submit"
               disabled={simulationStatus?.state === "sending"}
-              className="font-semibold tint-sky"
+              className="font-semibold"
             >
               <Send aria-hidden="true" />
               전송
@@ -335,7 +335,7 @@ export function CctvMap() {
           <h3 id="allocation-title" className="px-1 text-sm font-semibold">
             신규 CCTV 배분 결과 · 서울 예상 검거율 {allocation.arrest_rate}% → {allocation.expected_arrest_rate}%
           </h3>
-          <div className="mt-2 overflow-x-auto pixel-box tint-surface p-2">
+          <div className="mt-2 overflow-x-auto pixel-box p-2">
             <table className="w-full text-sm tabular-nums">
               <thead className="text-xs text-muted-foreground">
                 <tr>
@@ -379,7 +379,7 @@ export function CctvMap() {
               <TabsTrigger
                 key={id}
                 value={id}
-                className="h-9 flex-none px-4 hover:bg-secondary data-active:pixel-btn data-active:bg-(--tint)"
+                className="h-9 flex-none px-4 hover:bg-secondary data-active:pixel-btn data-active:bg-roof-500 data-active:text-paper"
               >
                 {label}
               </TabsTrigger>
@@ -393,7 +393,7 @@ export function CctvMap() {
           <h3 id="district-rank-title" className="px-1 text-sm font-semibold">
             {metric.label} 순위 ({metric.unit})
           </h3>
-          <ol className="mt-2 gap-x-4 pixel-box tint-surface p-2 text-sm tabular-nums sm:columns-2 lg:columns-4 xl:columns-5">
+          <ol className="mt-2 gap-x-4 pixel-box p-2 text-sm tabular-nums sm:columns-2 lg:columns-4 xl:columns-5">
             {current.districts.map((row, index) => (
               <li key={row.district} className="flex break-inside-avoid gap-2 px-2 py-1.5 even:bg-secondary">
                 <span className="w-5 text-muted-foreground">{index + 1}</span>

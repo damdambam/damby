@@ -6,7 +6,12 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   // 이전 /saju 주소로 들어와도 화면이 열리도록 /persona로 보냅니다.
   async redirects() {
-    return [{ source: "/saju/:path*", destination: "/persona/:path*", permanent: false }];
+    return [
+      { source: "/saju/:path*", destination: "/persona/:path*", permanent: false },
+      // 두 화면은 /admin의 탭으로 옮겼습니다.
+      { source: "/admin/agent-office", destination: "/admin", permanent: false },
+      { source: "/admin/persona", destination: "/admin", permanent: false },
+    ];
   },
 };
 

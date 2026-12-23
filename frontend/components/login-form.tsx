@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import Image from "next/image"
 import type { FormEvent } from "react"
 import { api, startGoogleLogin } from "@/lib/api"
 import { cn } from "@/lib/utils"
@@ -16,6 +15,7 @@ import {
   FieldSeparator,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { PixelScene } from "@/src/shared/ui/pixel/PixelImage"
 
 type LoginFormProps = Omit<React.ComponentProps<"div">, "onSubmit"> & {
   onLogin: (user: SessionUser) => void
@@ -171,14 +171,8 @@ export function LoginForm({
               </FieldDescription>
             </FieldGroup>
           </form>
-          <div className="relative hidden md:block">
-            <Image
-              src="/images/glass-rings.png"
-              alt=""
-              fill
-              sizes="(min-width: 768px) 420px, 1px"
-              className="object-cover"
-            />
+          <div className="hidden md:block">
+            <PixelScene id="glass-rings" className="h-full" />
           </div>
         </CardContent>
       </Card>

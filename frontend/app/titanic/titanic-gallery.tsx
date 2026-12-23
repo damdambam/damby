@@ -1,25 +1,16 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "@/components/pixel-icons";
+import { PixelScene } from "@/src/shared/ui/pixel/PixelImage";
 
 const CAPTION_CLASS =
-  "mt-3 flex items-center justify-between gap-2 text-lg font-medium underline-offset-4 group-hover:underline";
-const IMAGE_CLASS =
-  "w-full object-cover transition-transform duration-300 group-hover:scale-[1.01] motion-reduce:transition-none";
+  "mt-3 flex items-center justify-between gap-2 font-pixel text-[12px] underline-offset-4 group-hover:underline";
 
 // 크기와 높이가 서로 다른 세 장의 이미지로 주요 단계를 안내하는 갤러리
 export function TitanicGallery() {
   return (
     <div className="grid grid-cols-2 gap-5 md:grid-cols-[1fr_2.1fr_1fr] md:gap-6">
-      <Link href="/titanic/training" className="group order-2 md:order-none md:self-end">
-        <Image
-          src="/images/glass-iceberg.png"
-          alt=""
-          width={1000}
-          height={1000}
-          sizes="(min-width: 768px) 22vw, 45vw"
-          className={`aspect-square ${IMAGE_CLASS}`}
-        />
+      <Link href="/titanic/training" className="group pixel-box p-3 order-2 md:order-none md:self-end">
+        <PixelScene id="glass-iceberg" ground="sea" />
         <span className={CAPTION_CLASS}>
           데이터 탐색
           <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
@@ -31,17 +22,9 @@ export function TitanicGallery() {
 
       <Link
         href="/titanic/features"
-        className="group order-1 col-span-2 md:order-none md:col-span-1"
+        className="group pixel-box p-3 order-1 col-span-2 md:order-none md:col-span-1"
       >
-        <Image
-          src="/images/glass-ship.png"
-          alt=""
-          width={1400}
-          height={1400}
-          preload
-          sizes="(min-width: 768px) 46vw, 90vw"
-          className={`aspect-[5/4] object-[50%_75%] ${IMAGE_CLASS}`}
-        />
+        <PixelScene id="glass-ship" ground="sea" preload />
         <span className={CAPTION_CLASS}>
           데이터 진단 및 전처리
           <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
@@ -52,15 +35,8 @@ export function TitanicGallery() {
       </Link>
 
       {/* 같은 화면 안의 이동은 목차와 동일하게 기본 앵커를 사용합니다. */}
-      <a href="#survival-prediction-title" className="group order-3 md:order-none md:self-start">
-        <Image
-          src="/images/glass-lifebuoy.png"
-          alt=""
-          width={1000}
-          height={1200}
-          sizes="(min-width: 768px) 22vw, 45vw"
-          className={`aspect-square md:aspect-[5/6] ${IMAGE_CLASS}`}
-        />
+      <a href="#survival-prediction-title" className="group pixel-box p-3 order-3 md:order-none md:self-start">
+        <PixelScene id="glass-lifebuoy" ground="sea" />
         <span className={CAPTION_CLASS}>
           생존 예측
           <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />

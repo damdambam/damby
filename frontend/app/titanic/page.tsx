@@ -1,6 +1,6 @@
-import { Ship } from "@/components/pixel-icons";
 import { AppHeader } from "@/components/app-header";
-import { Badge } from "@/components/ui/badge";
+import { ShipIcon } from "@/src/shared/ui/pixel/icons/ShipIcon";
+import { PixelBadge } from "@/src/shared/ui/pixel/PixelBadge";
 import { ModelAccuracy } from "./model-accuracy";
 import { SurvivalForm } from "./survival-form";
 import { TitanicGallery } from "./titanic-gallery";
@@ -18,7 +18,7 @@ export default function TitanicPage() {
         <section aria-labelledby="titanic-dashboard-title">
           <header className="mb-8 flex flex-wrap items-end justify-between gap-3">
             <div className="flex items-center gap-3">
-              <Ship className="size-8 shrink-0" aria-hidden="true" />
+              <ShipIcon className="shrink-0" />
               <div>
                 <h1
                   id="titanic-dashboard-title"
@@ -29,12 +29,7 @@ export default function TitanicPage() {
                 <p className="text-sm text-muted-foreground">Titanic · Machine Learning Project</p>
               </div>
             </div>
-            <Badge
-              variant="outline"
-              className="pixel-btn h-7 px-3 tint-blush"
-            >
-              실습 프로젝트 01
-            </Badge>
+            <PixelBadge>실습 프로젝트 01</PixelBadge>
           </header>
 
           <TitanicGallery />
@@ -60,7 +55,7 @@ export default function TitanicPage() {
             <div className="mt-4 grid gap-4 lg:grid-cols-2">
               <section
                 aria-labelledby="model-accuracy-title"
-                className="pixel-box min-w-0 p-5 tint-lavender"
+                className="pixel-box min-w-0 p-5"
               >
                 <h2 id="model-accuracy-title" className="scroll-mt-6 text-lg font-semibold">
                   알고리즘 성능 비교
@@ -73,7 +68,7 @@ export default function TitanicPage() {
 
               <section
                 aria-labelledby="survival-prediction-title"
-                className="pixel-box min-w-0 p-5 tint-peach"
+                className="pixel-box min-w-0 p-5"
               >
                 <h2 id="survival-prediction-title" className="scroll-mt-6 text-lg font-semibold">
                   나의 생존 가능성 예측

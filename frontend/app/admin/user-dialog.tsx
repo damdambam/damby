@@ -61,14 +61,14 @@ export function UserDialog() {
       <DialogTrigger
         title="User"
         aria-label="사용자 추가"
-        className="pixel-btn flex size-10 items-center justify-center tint-lavender"
+        className="pixel-btn flex size-10 items-center justify-center"
       >
         <CircleUserRound className="size-4" />
       </DialogTrigger>
-      <DialogContent className="tint-lavender">
+      <DialogContent>
         <DialogTitle>사용자 추가</DialogTitle>
         <DialogDescription>
-          입력한 이메일로 비밀번호를 보냅니다. 이 계정은 Agent Office만 사용할 수 있습니다.
+          입력한 이메일로 비밀번호를 보냅니다. 이 계정은 Persona Management만 사용할 수 있습니다.
         </DialogDescription>
         <form
           className="mt-5 grid gap-4"

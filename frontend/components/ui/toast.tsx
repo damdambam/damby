@@ -12,7 +12,7 @@ function ToastList() {
     <ToastPrimitive.Root
       key={toast.id}
       toast={toast}
-      className="pixel-box flex w-80 items-start gap-3 p-4 transition-all duration-200 tint-mint data-ending-style:translate-y-2 data-ending-style:opacity-0 data-starting-style:translate-y-2 data-starting-style:opacity-0"
+      className="pixel-box flex w-80 items-start gap-3 p-4 transition-all duration-200 data-ending-style:translate-y-2 data-ending-style:opacity-0 data-starting-style:translate-y-2 data-starting-style:opacity-0"
     >
       <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
       <ToastPrimitive.Content className="min-w-0 flex-1">

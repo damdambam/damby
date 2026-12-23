@@ -37,11 +37,6 @@ export function ArrowUpRight(props: IconProps) {
   return <PixelIcon d="M11 5H5v2h6V5ZM5 7H3v12h2V7Zm12 12H5v2h12v-2Zm2-6h-2v6h2v-6Zm-8 0H9v2h2v-2Zm2-2h-2v2h2v-2Zm2-2h-2v2h2V9Zm2-2h-2v2h2V7Zm2-2h-2v2h2V5Zm2-2h-2v8h2V3ZM21 3h-8v2h8V3Z" {...props} />;
 }
 
-// pixelarticons: camera
-export function Cctv(props: IconProps) {
-  return <PixelIcon d="M4 5h4v2H4zm4-2h8v2H8zm8 2h4v2h-4zM2 7h2v12H2zm2 12h16v2H4zM20 7h2v12h-2zM10 8h4v2h-4zm0 6h4v2h-4zm-2-4h2v4H8zm6 0h2v4h-2z" {...props} />;
-}
-
 // pixelarticons: check
 export function CheckIcon(props: IconProps) {
   return <PixelIcon d="M10 18H8v-2h2v2Zm-2-2H6v-2h2v2Zm4-2v2h-2v-2h2Zm-6 0H4v-2h2v2Zm8 0h-2v-2h2v2Zm2-2h-2v-2h2v2Zm2-2h-2V8h2v2Zm2-2h-2V6h2v2Z" {...props} />;
@@ -75,11 +70,6 @@ export function CircleUserRound(props: IconProps) {
 // pixelarticons: grid-3x3
 export function FileSpreadsheet(props: IconProps) {
   return <PixelIcon d="M4 2h16v2H4zm0 18h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zM4 8h16v2H4zm0 6h16v2H4zM8 4h2v16H8zm6 0h2v16h-2z" {...props} />;
-}
-
-// pixelarticons: home
-export function House(props: IconProps) {
-  return <PixelIcon d="M4 20h16v2H4zm16-10h2v10h-2zM2 10h2v10H2zm2-2h2v2H4zm2-2h2v2H6zm2-2h2v2H8zm2-2h4v2h-4zm4 2h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2zM8 14h2v6H8zm2-2h4v2h-4zm4 2h2v6h-2z" {...props} />;
 }
 
 // pixelarticons: image-2-plus

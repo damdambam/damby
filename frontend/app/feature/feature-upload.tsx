@@ -90,7 +90,7 @@ export function FeatureUpload() {
             <span className="truncate">{file.name}</span>
           </p>
         )}
-        <Button size="lg" disabled={!file || loading} onClick={uploadFile} className="tint-mint">
+        <Button size="lg" disabled={!file || loading} onClick={uploadFile}>
           {loading ? "업로드 중…" : "업로드"}
         </Button>
       </div>
@@ -109,7 +109,7 @@ export function FeatureUpload() {
               저장 위치: backend/spokes/launcher/feature/data/{result.saved_name}
             </p>
           </header>
-          <div className="max-h-[28rem] overflow-auto pixel-box tint-surface">
+          <div className="max-h-[28rem] overflow-auto pixel-box">
             <table className="w-full text-left text-sm whitespace-nowrap tabular-nums">
               <thead className="sticky top-0 bg-table-head text-muted-foreground">
                 <tr>

@@ -55,7 +55,7 @@ export default function ChatPage() {
       <AppHeader />
 
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 pb-10 pt-8">
-        <GlassFolder tint="sky" tab="PERSONAL ASSISTANT · CHAT" className="min-h-[520px] flex-1">
+        <GlassFolder tab="PERSONAL ASSISTANT · CHAT" className="min-h-[520px] flex-1">
           <h1 className="text-2xl font-medium tracking-tight">Ask Damby</h1>
           <div className="mt-3 flex min-h-0 flex-1 flex-col">
             <section
@@ -73,7 +73,7 @@ export default function ChatPage() {
                     className={cn(
                       "whitespace-pre-wrap leading-relaxed",
                       mine
-                        ? "pixel-box mt-6 mb-3 ml-auto w-fit max-w-[80%] px-4 py-2.5 tint-lavender"
+                        ? "pixel-box [--panel:var(--sand-300)] mt-6 mb-3 ml-auto w-fit max-w-[80%] px-4 py-2.5"
                         : "pixel-box mb-6 w-fit max-w-[90%] px-4 py-2.5"
                     )}
                   >

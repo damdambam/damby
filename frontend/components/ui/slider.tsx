@@ -22,7 +22,7 @@ function Slider({ className, thumbLabel, ...props }: SliderProps) {
           <SliderPrimitive.Thumb
             data-slot="slider-thumb"
             getAriaLabel={() => thumbLabel}
-            className="size-5 pixel-box-sm tint-surface"
+            className="size-5 pixel-box-sm"
           />
         </SliderPrimitive.Track>
       </SliderPrimitive.Control>

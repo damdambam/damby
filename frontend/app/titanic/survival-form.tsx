@@ -59,7 +59,7 @@ export function SurvivalForm() {
           <NativeSelectOption value="3">3등석</NativeSelectOption>
         </NativeSelect>
       </div>
-      <Button type="submit" size="lg" disabled={loading} className="tint-peach">
+      <Button type="submit" size="lg" disabled={loading}>
         {loading ? "예측하는 중…" : "생존 예측하기"}
       </Button>
       {error && <p role="alert" className="text-destructive">{error}</p>}

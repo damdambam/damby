@@ -69,7 +69,7 @@ export function PassengerList({
       )}
 
       {passengers && (
-        <div className="mt-4 max-h-[70svh] overflow-auto pixel-box tint-surface">
+        <div className="mt-4 max-h-[70svh] overflow-auto pixel-box">
           <table className="w-full min-w-[56rem] text-left text-sm tabular-nums [&_th]:whitespace-nowrap">
             <thead className="sticky top-0 bg-table-head text-muted-foreground">
               <tr>

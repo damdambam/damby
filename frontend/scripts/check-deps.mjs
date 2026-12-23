@@ -27,6 +27,8 @@ const APPROVED = new Set([
   // Linter
   "eslint",
   "eslint-config-next",
+  // 픽셀 그림 변환 스크립트 (scripts/pixelate-images.mjs, scripts/draw-town.mjs)
+  "sharp",
 ]);
 
 const BANNED =
